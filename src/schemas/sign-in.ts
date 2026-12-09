@@ -1,6 +1,6 @@
-import * as yup from 'yup'
+import { email, requiredString, z } from './zod'
 
-export const signInSchema = yup.object().shape({
-  email: yup.string().email('Email inválido').required('Email é obrigatório'),
-  password: yup.string().required('Senha é obrigatória')
+export const signInSchema = z.object({
+  email,
+  password: requiredString('Senha é obrigatória')
 })

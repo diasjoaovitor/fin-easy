@@ -1,5 +1,3 @@
-import * as yup from 'yup'
+import { email, z } from './zod'
 
-export const resetPasswordSchema = yup.object().shape({
-  email: yup.string().email('Email inválido').required('Email é obrigatório')
-})
+export const resetPasswordSchema = z.object({ email })
