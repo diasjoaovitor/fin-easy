@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import * as yup from 'yup'
+import type { z } from 'zod'
 import { useField, useForm } from 'vee-validate'
 import type { TAuthFormField } from '@/types'
+import { toTypedSchema } from '@/schemas'
 
 const props = defineProps<{
   title: string
   fields: TAuthFormField[]
-  schema: yup.ObjectSchema<any>
+  schema: z.ZodType
   request: (values: any) => Promise<void>
 }>()
 
 const { handleSubmit } = useForm({
-  validationSchema: props.schema
+  validationSchema: toTypedSchema(props.schema)
 })
 
 const veeFields = props.fields.reduce(

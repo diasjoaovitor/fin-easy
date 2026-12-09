@@ -4,7 +4,7 @@ import dayjs from 'dayjs'
 import { v4 as uuid } from 'uuid'
 import type { TFinanceModel, TFinanceType } from '@/models'
 import type { TArgsCreate, TFormMode } from '@/types'
-import { financeSchema, type TFinanceFormData } from '@/schemas'
+import { financeSchema, toTypedSchema, type TFinanceFormData } from '@/schemas'
 import {
   formatCurrencyMask,
   formatCurrencyToNumber,
@@ -47,7 +47,7 @@ const initialValues = computed<TFinanceFormData>(() => ({
 }))
 
 const { handleReset, handleSubmit, resetForm } = useForm({
-  validationSchema: financeSchema,
+  validationSchema: toTypedSchema(financeSchema),
   initialValues: initialValues.value
 })
 
@@ -56,7 +56,7 @@ const categoryField = useField<string>('category')
 const descriptionField = useField<string>('description')
 const valueField = useField<string>('value')
 const dateField = useField<string>('date')
-const frequencyField = useField<string>('frequency')
+const frequencyField = useField<TFinanceFormData['frequency']>('frequency')
 const numberOfRepeatsField = useField<number>('numberOfRepeats')
 
 const isRecurring = computed(() => frequencyField.value.value !== 'Não repetir')
