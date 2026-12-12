@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
 import dayjs from 'dayjs'
-import { v4 as uuid } from 'uuid'
 import type { TFinanceModel, TFinanceType } from '@/models'
 import type { TArgsCreate, TFormMode } from '@/types'
 import { financeSchema, toTypedSchema, type TFinanceFormData } from '@/schemas'
@@ -145,7 +144,7 @@ const handleDelete = async () => {
 
 const submit = handleSubmit(async (values) => {
   const value = formatCurrencyToNumber(values.value) / 100
-  const financeRef = uuid()
+  const financeRef = crypto.randomUUID()
 
   if (props.mode === 'create') {
     const data: TArgsCreate<TFinanceModel> = {

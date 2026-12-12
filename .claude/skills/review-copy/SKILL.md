@@ -13,7 +13,7 @@ The Language section in `AGENTS.md` says which texts are in English and which ar
 
 ## Check
 
-1. **Spelling**: run `pnpm spell:check` first, once it exists (#3), and report what it finds, then read for what a dictionary can't catch (a real word in the wrong place). Typos in identifiers, comments, strings and docs, in both languages, including pt-BR diacritics (`não`, never `nao`). A legitimate term goes in `.cspell/project-words.txt`.
+1. **Spelling**: run `pnpm spell:check` first and report what it finds, then read for what a dictionary can't catch (a real word in the wrong place). Typos in identifiers, comments, strings and docs, in both languages, including pt-BR diacritics (`não`, never without the tilde). A legitimate term goes in `.cspell/project-words.txt`.
 2. **Naming** (see Naming in `AGENTS.md`):
    - Correct English, including each word of a compound identifier and its grammatical number (`getFinances` returns a list).
    - The name says what the thing is or does, at the level of the caller: no vague names (`data`, `handle`, `info`, `temp`) where a specific one fits, no names that lie about the type or the behavior, and no abbreviations beyond `props`, `ref`, `params`, `utils` and `env`.
@@ -34,4 +34,4 @@ Group findings by severity, most severe first:
 
 For each finding: `path:line`, the current text, the proposed text and a one-line reason. Mark renames of exported symbols, components or files, since they touch other files; list where they're used. Skip categories with no findings.
 
-Then ask which findings to apply. Apply renames across every usage (code, templates, tests, docs), then run the checks: `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test` (until #3: `npm run type-check`, `npm run lint` and `npm run prettier:check`).
+Then ask which findings to apply. Apply renames across every usage (code, templates, tests, docs), then run the checks: `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test` (#5).

@@ -19,6 +19,8 @@ Projeto desenvolvido como parte dos meus estudos em **Vue.js**, sendo este, meu 
 
 ## 💿 Instalação
 
+Requer o Node 24 (versão em `.nvmrc`) e o pnpm, que o `corepack enable` instala na versão definida em `package.json`.
+
 ```sh
 git clone https://github.com/diasjoaovitor/fin-easy.git
 cd fin-easy
@@ -28,8 +30,8 @@ mv .env.example .env
 Crie um projeto no [Firebase](https://firebase.google.com/), preencha as variáveis de configuração no arquivo `.env` e habilite o `Firestore` e o `Authentication`.
 
 ```sh
-npm i
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 ## 🤝 Contribuindo

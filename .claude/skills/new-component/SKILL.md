@@ -25,5 +25,5 @@ Until #9 and #10 are merged, components still live flat in `src/components/`. Pu
    - UI copy in Portuguese (pt-BR);
    - forms validated with a Zod schema through `toTypedSchema` (`src/schemas/typed-schema.ts`);
    - non-trivial logic in a pure function (in `models/<domain>/utils.ts` or a composable `use-<name>.ts`), not in the template.
-3. Run the checks (`pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`; `npm run type-check`, `npm run lint` and `npm run prettier:check` until #3). If the component has logic of its own (a calculation, filter or mapping), test that pure function in a `*.test.ts` next to it; UI flows belong in Playwright.
+3. Run the checks (`pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check` and `pnpm spell:check`). If the component has logic of its own (a calculation, filter or mapping), test that pure function in a `*.test.ts` next to it; UI flows belong in Playwright.
 4. Run the `ui-reviewer` subagent on the change.
