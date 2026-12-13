@@ -2,7 +2,7 @@
 
 Guidance for AI agents (Claude Code and others) working in this repository. `CLAUDE.md` only imports this file.
 
-This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#3)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
+This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#8)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
 
 ## Project Conventions
 
@@ -17,7 +17,7 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 
 ### Package manager
 
-- Use **pnpm** only (never npm/yarn/npx) (#3).
+- Use **pnpm** only (never npm/yarn/npx).
 - Versions are pinned exact (no `^`/`~`) for `dependencies` and `devDependencies` in `package.json`. Install new deps with `pnpm add -E <pkg>` (or `pnpm add -D -E <pkg>`) — never hand-edit version strings.
 - `-E` only takes effect when no version is given. `pnpm add -E <pkg>@<version>` and packages already in `package.json` still get a `^`. In those cases, remove the carets right after (`sed -i -E 's/"\^([0-9])/"\1/' package.json`) and run `pnpm install`.
 - `minimumReleaseAge` in `pnpm-workspace.yaml` (7 days, in minutes) keeps pnpm from resolving a version published less than a week ago.
@@ -47,8 +47,6 @@ pnpm services:up      # start the Firebase emulators (Auth + Firestore) in the b
 pnpm services:down    # stop the emulators (#8)
 pnpm db:seed          # create a verified user with sample data in the emulators (#8)
 ```
-
-Until #3 is merged, the project still uses npm: `npm run dev`, `npm run build`, `npm run type-check`, `npm run lint` (ESLint with `--fix`) and `npm run prettier:check`/`prettier:write`.
 
 To run a single test file:
 
@@ -193,7 +191,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 ### Linting & formatting
 
 - ESLint flat config in `eslint.config.ts` (#4): `@vue/eslint-config-typescript` (`defineConfigWithVueTs` + `vueTsConfigs`), `eslint-plugin-vue` `flat/recommended`, `unicorn` (`recommended`, with the rules that clash with the conventions off), `simple-import-sort`, `promise`, `prefer-arrow-functions`, `@eslint/json`, `@eslint/markdown` and `eslint-config-prettier`. `unicorn/filename-case` accepts PascalCase for `.vue` files and kebab-case for the rest.
-- Spelling: `cspell` with the `en` and `pt_BR` dictionaries (#3). Project terms go in `.cspell/project-words.txt`, one per line, lowercase. `flagWords` flags common Portuguese words written without their accents (`nao`, `voce`).
+- Spelling: `cspell` with the `en` and `pt_BR` dictionaries. Project terms go in `.cspell/project-words.txt`, one per line, lowercase. `flagWords` in `cspell.json` rejects the unaccented spelling of common Portuguese words (`não`, `você`).
 - The `review-copy` skill (`.claude/skills/review-copy/`) reviews the text in the code (naming, comments, test descriptions, UI copy, docs); use it on a diff before opening a pull request.
 - Prettier: single quotes, no semicolons, no trailing commas. Base whitespace rules (2 spaces, LF) are in `.editorconfig`.
 - Generated files (`pnpm-lock.yaml`, `src/typed-router.d.ts`, `src/components.d.ts`, `src/auto-imports.d.ts`) are ignored by Prettier and never edited by hand.
@@ -204,7 +202,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 - Default to no comment. Add one only for a non-obvious choice that someone might "fix" by mistake.
 - Write comments in English.
 
-### Git hooks (husky) (#3)
+### Git hooks (husky)
 
 - `pre-commit`: runs `lint-staged` on the staged files only: ESLint, Prettier and cspell, and `vitest related --project unit` for the code files (#5).
 - `commit-msg`: rewrites plain prefixes (`feat:`, `fix:`...) to the emoji version from the Commit Rules below and validates them with `commitlint` (`commitlint-config-emoji-convention`). Type the plain word and let the hook add the emoji.
@@ -230,13 +228,13 @@ src/
 
 ### CI (GitHub Actions)
 
-`.github/workflows/ci.yml` runs only on pull requests (#3) and repeats the hooks' checks, which can be skipped with `--no-verify`. A ruleset on `main` requires the jobs to pass before merging. The jobs use the committed `.env.development`, with no secrets.
+`.github/workflows/ci.yml` runs only on pull requests and repeats the hooks' checks, which can be skipped with `--no-verify`. A ruleset on `main` requires the jobs to pass before merging. The jobs use the committed `.env.development`, with no secrets.
 
-- **`commitlint`** — validates every commit of the PR (`--from` the base SHA, `--to` the head SHA) (#3).
-- **`check`** — `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test` (#3, #5).
+- **`commitlint`** — validates every commit of the PR (`--from` the base SHA, `--to` the head SHA).
+- **`check`** — `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test` (#5).
 - **`e2e`** — installs Java and Playwright's Chromium and runs `pnpm test:e2e`. On failure, `test-results/` and `firebase-emulators.log` are kept as artifacts (#11).
 
-Until #3, the CI runs on every push and pull request: lint, Prettier and build. When renaming a job, update the required checks in the `main` ruleset (Settings → Rules).
+When renaming a job, update the required checks in the `main` ruleset (Settings → Rules).
 
 ### AI tooling
 

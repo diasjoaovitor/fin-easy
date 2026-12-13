@@ -10,7 +10,6 @@ import {
   where,
   writeBatch
 } from 'firebase/firestore'
-import { v4 as uuid } from 'uuid'
 import type { TFinanceModel } from '@/models'
 import { db } from '@/config'
 import { getTimestamp } from '@/utils'
@@ -64,7 +63,7 @@ export class FinanceService implements IFinanceService<TFinanceModel> {
     const batch = writeBatch(db)
     const timestamp = getTimestamp()
     data.forEach((item) => {
-      const docRef = doc(db, this.collectionName, uuid())
+      const docRef = doc(db, this.collectionName, crypto.randomUUID())
       const finance: Omit<TFinanceModel, 'id'> = {
         ...item,
         createdAt: timestamp,

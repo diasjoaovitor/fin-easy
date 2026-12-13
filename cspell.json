@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "import": ["@cspell/dict-pt-br/cspell-ext.json"],
+  "language": "en,pt_BR",
+  "useGitignore": true,
+  "ignorePaths": [
+    ".git",
+    "pnpm-lock.yaml",
+    "src/typed-router.d.ts",
+    "src/components.d.ts",
+    "src/auto-imports.d.ts",
+    ".eslintrc-auto-import.json",
+    "cspell.json",
+    "docs/modernization-spec.md",
+    ".cspell/project-words.txt"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "path": "./.cspell/project-words.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": ["project-words"],
+  "flagWords": ["nao", "voce"]
+}
