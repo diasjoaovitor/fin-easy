@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
+import { onMounted, ref, watch } from 'vue'
 
+import FinanceForm from '@/components/finance-form.vue'
+import FinanceList from '@/components/finance-list.vue'
+import Period from '@/components/period.vue'
+import WalletItem from '@/components/wallet-item.vue'
 import { defaultFinance, months, type TDefaultFinance } from '@/constants'
 import type { TFinanceModel } from '@/models'
 import { useAppStore } from '@/stores'

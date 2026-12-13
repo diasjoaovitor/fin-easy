@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { authConfig } from '@/config'
 import { navItems } from '@/constants'
 import { useAppStore } from '@/stores'
+
+import Alert from './alert.vue'
+import Loader from './loader.vue'
 
 const items = ref(navItems)
 const theme = ref('dark')

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { useField, useForm } from 'vee-validate'
+import { computed, ref, watch } from 'vue'
 
 import { authConfig } from '@/config'
 import {
@@ -19,6 +20,8 @@ import {
   getButtonColor,
   transformToRecurringFinance
 } from '@/utils'
+
+import Dialog from './dialog.vue'
 
 const appStore = useAppStore()
 

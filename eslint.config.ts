@@ -118,10 +118,7 @@ export default [
     'test-results/**',
     '.vercel/**',
     '.claude/**',
-    'src/typed-router.d.ts',
-    'src/components.d.ts',
-    'src/auto-imports.d.ts',
-    '.eslintrc-auto-import.json'
+    'src/typed-router.d.ts'
   ]),
   ...codeConfigs,
   {

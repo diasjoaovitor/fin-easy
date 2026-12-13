@@ -23,8 +23,7 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 - `minimumReleaseAge` in `pnpm-workspace.yaml` (7 days, in minutes) keeps pnpm from resolving a version published less than a week ago.
 - The exact-version rule does not apply to MCP servers (`.mcp.json`) or scripts, which may use `@latest` (e.g. `pnpm dlx @playwright/mcp@latest`). They must still run through `pnpm dlx`.
 - The Node version is pinned in `.nvmrc` (`lts/krypton`), and `engines.node` (`24.x`) in `package.json` follows its major, for hosts that ignore `.nvmrc`. The pnpm version is in `packageManager`; Vercel uses it through `ENABLE_EXPERIMENTAL_COREPACK=1`.
-- TypeScript stays on `~6.0`, as in `create-vue`, until `vue-tsc` supports TypeScript 7 (#6).
-- Vitest stays on 3.x while the project is on Vite 5: Vitest 4 and later need Vite 6 or newer. Upgrade it along with Vite (#6).
+- TypeScript stays on `~6.0`, as in `create-vue`, until `vue-tsc` supports TypeScript 7.
 - `firebase-tools` is a devDependency: run its CLI with `pnpm exec firebase` (#8).
 - `@/*` resolves to `src/*`.
 
@@ -147,11 +146,11 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 **`src/stores/`** (#10) — setup stores (`defineStore('finance', () => { ... })`), one per domain (`auth`, `finance`, `notification`). They hold state and call the models; business rules live in the models, not in the stores. Use `storeToRefs` when destructuring state. The `auth` store is fed by a single `onAuthStateChanged` listener.
 
-### Routing (#6, #10)
+### Routing
 
 - File-based routing with vue-router 5 (`vue-router/vite`, which must come **before** `Vue()` in the Vite plugins). Route names and params are typed by the generated `src/typed-router.d.ts`.
-- Route groups: `(auth)` pages redirect a signed-in user to the app; `(app)` pages require a signed-in user with a verified email. A global `router.beforeEach` guard enforces this from the route `meta`, declared with `definePage({ meta: { ... } })`. Components don't redirect on auth changes.
-- A component used by a single page lives in a `_components/` folder next to it, which the router plugin excludes from route generation.
+- Route groups: `(auth)` pages redirect a signed-in user to the app; `(app)` pages require a signed-in user with a verified email. A global `router.beforeEach` guard enforces this from the route `meta`, declared with `definePage({ meta: { ... } })`. Components don't redirect on auth changes (#10).
+- A component used by a single page lives in a `_components/` folder next to it, which the router plugin excludes from route generation (#10).
 - Page file names are kebab-case: they become the URL.
 
 ### Components
@@ -161,7 +160,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 - `defineModel()` for anything bound with `v-model`, instead of a prop + local ref + `watch` + `emit('update:x')` (#10).
 - Emit events instead of receiving callback props (`@submit`, `@change`), except where a component needs the callback's return value (#10).
 - Component names in **PascalCase** with **more than one word** (`AppLayout`, `ConfirmDialog`, `PeriodSelect`), as required by the Vue style guide (`vue/multi-word-component-names`, #10), and used in PascalCase in templates (`<ConfirmDialog>`). Every file is kebab-case, `.vue` files included (`confirm-dialog.vue`).
-- Vuetify components are auto-imported by `vite-plugin-vuetify`. Vue APIs and our own components are imported explicitly (#6, decision D2).
+- Vuetify components are auto-imported by `vite-plugin-vuetify`. Vue APIs and our own components are imported explicitly (decision D2).
 - Prefer Vuetify components and utility classes over custom CSS; global Vuetify settings go in `src/styles/settings.scss` and `src/plugins/vuetify.ts`.
 - Semantics: navigation uses `v-btn`/`v-list-item` with `to` (internal) or `href` (external), actions use `v-btn`, never `<div @click>`; icon-only buttons have an `aria-label`; inputs have a `label`; dialogs have a title.
 
@@ -196,7 +195,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 - Spelling: `cspell` with the `en` and `pt_BR` dictionaries. Project terms go in `.cspell/project-words.txt`, one per line, lowercase. `flagWords` in `cspell.json` rejects the unaccented spelling of common Portuguese words (`não`, `você`).
 - The `review-copy` skill (`.claude/skills/review-copy/`) reviews the text in the code (naming, comments, test descriptions, UI copy, docs); use it on a diff before opening a pull request.
 - Prettier: single quotes, no semicolons, no trailing commas. Base whitespace rules (2 spaces, LF) are in `.editorconfig`.
-- Generated files (`pnpm-lock.yaml`, `src/typed-router.d.ts`, `src/components.d.ts`, `src/auto-imports.d.ts`) are ignored by Prettier and never edited by hand.
+- Generated files (`pnpm-lock.yaml`, `src/typed-router.d.ts`) are ignored by Prettier and never edited by hand.
 
 ### Code comments
 

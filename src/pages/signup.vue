@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AuthFormLayout from '@/components/auth-form-layout.vue'
 import { signUpFields } from '@/constants'
 import { signUpSchema } from '@/schemas'
 import { useAppStore } from '@/stores'

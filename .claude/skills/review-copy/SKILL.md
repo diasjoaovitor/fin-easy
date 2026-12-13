@@ -7,7 +7,7 @@ Talk to the user in the language they write in. Report findings and propose exac
 
 ## Scope
 
-Work on what the user names: a path, the current diff (`git diff main...HEAD` plus uncommitted changes), or the whole project. For the whole project, cover `src/`, `scripts/`, the configuration files at the root, `.github/`, `.claude/`, `.husky/`, `docs/`, `AGENTS.md` and `README.md`. Skip generated, vendored and third-party files: `dist`, `node_modules`, `pnpm-lock.yaml`, `package-lock.json`, `src/typed-router.d.ts`, `src/components.d.ts`, `src/auto-imports.d.ts` and the fixtures in `src/tests/_mocks/`. Read the files before reporting.
+Work on what the user names: a path, the current diff (`git diff main...HEAD` plus uncommitted changes), or the whole project. For the whole project, cover `src/`, `scripts/`, the configuration files at the root, `.github/`, `.claude/`, `.husky/`, `docs/`, `AGENTS.md` and `README.md`. Skip generated, vendored and third-party files: `dist`, `node_modules`, `pnpm-lock.yaml`, `package-lock.json`, `src/typed-router.d.ts` and the fixtures in `src/tests/_mocks/`. Read the files before reporting.
 
 The Language section in `AGENTS.md` says which texts are in English and which are in pt-BR: the code, comments, test descriptions and docs are in English; the UI copy, validation and error messages, route segments, the issue template, `README.md` and `docs/modernization-spec.md` are in pt-BR. Check each text in its own language.
 

@@ -1,5 +1,2 @@
 pnpm-lock.yaml
 src/typed-router.d.ts
-src/components.d.ts
-src/auto-imports.d.ts
-.eslintrc-auto-import.json

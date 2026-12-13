@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref, watch, watchEffect } from 'vue'
+
 const props = defineProps<{
   dialog: boolean
   title: string
