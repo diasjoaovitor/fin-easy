@@ -1,4 +1,4 @@
-export const formatCurrency = (value: number) => {
+export const formatCurrency = (value: number): string => {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -6,19 +6,19 @@ export const formatCurrency = (value: number) => {
   }).format(value)
 }
 
-export const formatCurrencyMask = (value: number) => {
+export const formatCurrencyMask = (value: number): string => {
   if (!value) {
     return '0,00'
   }
 
-  const string = value.toString().replace(/[^\d]/g, '')
-  let number = parseInt(string)
+  const string = value.toString().replaceAll(/[^\d]/g, '')
+  let number = Number.parseInt(string)
 
-  if (isNaN(number)) {
+  if (Number.isNaN(number)) {
     return '0,00'
   }
 
-  number = number / 100
+  number /= 100
 
   return new Intl.NumberFormat('pt-BR', {
     minimumFractionDigits: 2,
@@ -26,6 +26,6 @@ export const formatCurrencyMask = (value: number) => {
   }).format(number)
 }
 
-export const formatCurrencyToNumber = (value: string) => {
-  return parseInt(value.replace(/\D/g, '')) || 0
+export const formatCurrencyToNumber = (value: string): number => {
+  return Number.parseInt(value.replaceAll(/\D/g, '')) || 0
 }

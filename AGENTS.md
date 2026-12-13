@@ -92,7 +92,7 @@ src/
 ├── tests/               # e2e suite, orchestrator, seed, fixtures and test helpers (see Testing)
 ├── types/               # Generic types
 ├── utils/               # Utility functions
-├── App.vue
+├── app.vue
 └── main.ts
 ```
 
@@ -156,10 +156,10 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 ### Components
 
 - `<script setup lang="ts">` in every component.
-- Props typed with `defineProps<T>()`, using Vue 3.5 reactive props destructuring for defaults; events typed with `defineEmits<{ ... }>()`.
+- Props typed with `defineProps<T>()`, using Vue 3.5 reactive props destructuring for defaults; events typed with `defineEmits<{ ... }>()`; `ref`s typed when the initial value doesn't give the type. ESLint enforces these (`vue/component-api-style`, `vue/block-lang`, `vue/define-props-declaration`, `vue/define-emits-declaration`, `vue/require-typed-ref`).
 - `defineModel()` for anything bound with `v-model`, instead of a prop + local ref + `watch` + `emit('update:x')` (#10).
 - Emit events instead of receiving callback props (`@submit`, `@change`), except where a component needs the callback's return value (#10).
-- `.vue` files and component names in **PascalCase** with **more than one word** (`AppLayout`, `ConfirmDialog`, `PeriodSelect`), as required by the Vue style guide (`vue/multi-word-component-names`, #10). Every other file is kebab-case.
+- Component names in **PascalCase** with **more than one word** (`AppLayout`, `ConfirmDialog`, `PeriodSelect`), as required by the Vue style guide (`vue/multi-word-component-names`, #10), and used in PascalCase in templates (`<ConfirmDialog>`). Every file is kebab-case, `.vue` files included (`confirm-dialog.vue`).
 - Vuetify components are auto-imported by `vite-plugin-vuetify`. Vue APIs and our own components are imported explicitly (#6, decision D2).
 - Prefer Vuetify components and utility classes over custom CSS; global Vuetify settings go in `src/styles/settings.scss` and `src/plugins/vuetify.ts`.
 - Semantics: navigation uses `v-btn`/`v-list-item` with `to` (internal) or `href` (external), actions use `v-btn`, never `<div @click>`; icon-only buttons have an `aria-label`; inputs have a `label`; dialogs have a title.
@@ -173,11 +173,11 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 ### Code style
 
 - `./` imports are only for the same folder or a direct subfolder; use `@/` for everything else. ESLint forbids `../` (#9).
-- No barrels: don't create an `index.ts` that only re-exports. Import each module from its own file (`@/models/finance/types`, `@/stores/finance-store`, `@/components/ui/ConfirmDialog.vue`). Barrels cause circular imports and make Vite and Vitest load every module (#9 removes the current ones).
+- No barrels: don't create an `index.ts` that only re-exports. Import each module from its own file (`@/models/finance/types`, `@/stores/finance-store`, `@/components/ui/confirm-dialog.vue`). Barrels cause circular imports and make Vite and Vitest load every module (#9 removes the current ones).
 - Always use arrow functions in `.ts` files and `<script setup>`.
 - Type aliases start with `T` (`TFinance`, `TSchema`). There is no `interfaces/` folder (#9).
 - Collection path constants in models use `SCREAMING_SNAKE_CASE` (`const PATH = 'finances'`).
-- Explicit return types on functions in `src/**/*.ts`, except tests, composables and stores (#4).
+- Explicit return types on functions in `src/**/*.ts`, except tests, composables and stores.
 
 #### Naming
 
@@ -190,7 +190,8 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 ### Linting & formatting
 
-- ESLint flat config in `eslint.config.ts` (#4): `@vue/eslint-config-typescript` (`defineConfigWithVueTs` + `vueTsConfigs`), `eslint-plugin-vue` `flat/recommended`, `unicorn` (`recommended`, with the rules that clash with the conventions off), `simple-import-sort`, `promise`, `prefer-arrow-functions`, `@eslint/json`, `@eslint/markdown` and `eslint-config-prettier`. `unicorn/filename-case` accepts PascalCase for `.vue` files and kebab-case for the rest.
+- ESLint flat config in `eslint.config.ts`: `@eslint/js` `recommended`, `@vue/eslint-config-typescript` (`withVueTs` + `vueTsConfigs.recommendedTypeChecked`, which lints with type information), `eslint-plugin-vue` `flat/recommended`, `unicorn` (`recommended`, with the rules that clash with the conventions off), `simple-import-sort`, `promise`, `prefer-arrow-functions`, `@eslint/json`, `@eslint/markdown` and `eslint-config-prettier`. `unicorn/filename-case` requires kebab-case for every file.
+- `pnpm eslint:check` runs with `--max-warnings 0`: a warning fails the check, as in `lint-staged` and CI.
 - Spelling: `cspell` with the `en` and `pt_BR` dictionaries. Project terms go in `.cspell/project-words.txt`, one per line, lowercase. `flagWords` in `cspell.json` rejects the unaccented spelling of common Portuguese words (`não`, `você`).
 - The `review-copy` skill (`.claude/skills/review-copy/`) reviews the text in the code (naming, comments, test descriptions, UI copy, docs); use it on a diff before opening a pull request.
 - Prettier: single quotes, no semicolons, no trailing commas. Base whitespace rules (2 spaces, LF) are in `.editorconfig`.

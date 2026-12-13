@@ -5,13 +5,13 @@ export const getWallet = (finances: TFinanceModel[]): TWalletData => {
   let incomes = 0
   let expenses = 0
 
-  finances.forEach((finance) => {
+  for (const finance of finances) {
     if (finance.type === '-') {
       expenses += finance.value
-      return
+      continue
     }
     incomes += finance.value
-  })
+  }
 
   const balance = incomes - expenses
 

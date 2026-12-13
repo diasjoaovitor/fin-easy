@@ -1,6 +1,6 @@
 import type { TAuthFormField } from '@/types'
 
-export const signInFields: TAuthFormField[] = [
+export const signInFields = [
   {
     name: 'email',
     label: 'Email',
@@ -11,4 +11,4 @@ export const signInFields: TAuthFormField[] = [
     label: 'Senha',
     type: 'password'
   }
-]
+] as const satisfies readonly TAuthFormField[]

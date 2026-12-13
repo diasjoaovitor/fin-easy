@@ -10,105 +10,117 @@ import {
   where,
   writeBatch
 } from 'firebase/firestore'
-import type { TFinanceModel } from '@/models'
-import { db } from '@/config'
-import { getTimestamp } from '@/utils'
-import type { TArgsCreate, TArgsUpdate } from '@/types'
+
+import { firestore } from '@/config'
 import type { IFinanceService } from '@/interfaces'
+import type { TFinanceModel } from '@/models'
+import type { TCreateData, TUpdateData } from '@/types'
+import { getTimestamp } from '@/utils'
 
 export class FinanceService implements IFinanceService<TFinanceModel> {
   private collectionName = 'finances'
 
-  findByPeriod = async (period: string, userRef: string) => {
+  findByPeriod = async (
+    period: string,
+    userRef: string
+  ): Promise<TFinanceModel[]> => {
     const q = query(
-      collection(db, this.collectionName),
+      collection(firestore, this.collectionName),
       where('userRef', '==', userRef),
       where('date', '>=', `${period}-01`),
       where('date', '<=', `${period}-31`),
       orderBy('date', 'desc')
     )
     const { docs } = await getDocs(q)
-    const data = docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data()
+    const data = docs.map((snapshot) => ({
+      id: snapshot.id,
+      ...snapshot.data()
     }))
     return data as TFinanceModel[]
   }
 
-  findRecurring = async (financeRef: string) => {
+  findRecurring = async (financeRef: string): Promise<TFinanceModel[]> => {
     const q = query(
-      collection(db, this.collectionName),
+      collection(firestore, this.collectionName),
       where('financeRef', '==', financeRef)
     )
     const { docs } = await getDocs(q)
-    const data = docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data()
+    const data = docs.map((snapshot) => ({
+      id: snapshot.id,
+      ...snapshot.data()
     }))
     return data as TFinanceModel[]
   }
 
-  create = async (data: TArgsCreate<TFinanceModel>) => {
-    const docRef = collection(db, this.collectionName)
+  create = async (data: TCreateData<TFinanceModel>): Promise<void> => {
+    const collectionRef = collection(firestore, this.collectionName)
     const timestamp = getTimestamp()
     const finance: Omit<TFinanceModel, 'id'> = {
       ...data,
       createdAt: timestamp,
       updatedAt: timestamp
     }
-    await addDoc(docRef, finance)
+    await addDoc(collectionRef, finance)
   }
 
-  createRecurring = async (data: TArgsCreate<TFinanceModel>[]) => {
-    const batch = writeBatch(db)
+  createRecurring = async (
+    data: TCreateData<TFinanceModel>[]
+  ): Promise<void> => {
+    const batch = writeBatch(firestore)
     const timestamp = getTimestamp()
-    data.forEach((item) => {
-      const docRef = doc(db, this.collectionName, crypto.randomUUID())
+    for (const item of data) {
+      const documentRef = doc(
+        firestore,
+        this.collectionName,
+        crypto.randomUUID()
+      )
       const finance: Omit<TFinanceModel, 'id'> = {
         ...item,
         createdAt: timestamp,
         updatedAt: timestamp
       }
-      batch.set(docRef, finance)
-    })
+      batch.set(documentRef, finance)
+    }
     await batch.commit()
   }
 
-  update = async (data: TArgsUpdate<TFinanceModel>) => {
-    const docRef = doc(db, this.collectionName, data.id)
+  update = async (data: TUpdateData<TFinanceModel>): Promise<void> => {
+    const documentRef = doc(firestore, this.collectionName, data.id)
     const timestamp = getTimestamp()
     const finance: TFinanceModel = {
       ...data,
       updatedAt: timestamp
     }
-    await updateDoc(docRef, finance)
+    await updateDoc(documentRef, finance)
   }
 
-  updateRecurring = async (data: TArgsUpdate<TFinanceModel>[]) => {
-    const batch = writeBatch(db)
+  updateRecurring = async (
+    data: TUpdateData<TFinanceModel>[]
+  ): Promise<void> => {
+    const batch = writeBatch(firestore)
     const timestamp = getTimestamp()
-    data.forEach((item) => {
-      const docRef = doc(db, this.collectionName, item.id)
+    for (const item of data) {
+      const documentRef = doc(firestore, this.collectionName, item.id)
       const finance: TFinanceModel = {
         ...item,
         updatedAt: timestamp
       }
-      batch.update(docRef, finance)
-    })
+      batch.update(documentRef, finance)
+    }
     await batch.commit()
   }
 
-  delete = async (id: string) => {
-    const docRef = doc(db, this.collectionName, id)
-    await deleteDoc(docRef)
+  delete = async (id: string): Promise<void> => {
+    const documentRef = doc(firestore, this.collectionName, id)
+    await deleteDoc(documentRef)
   }
 
-  deleteRecurring = async (ids: string[]) => {
-    const batch = writeBatch(db)
-    ids.forEach((id) => {
-      const docRef = doc(db, this.collectionName, id)
-      batch.delete(docRef)
-    })
+  deleteRecurring = async (ids: string[]): Promise<void> => {
+    const batch = writeBatch(firestore)
+    for (const id of ids) {
+      const documentRef = doc(firestore, this.collectionName, id)
+      batch.delete(documentRef)
+    }
     await batch.commit()
   }
 }

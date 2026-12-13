@@ -7,7 +7,9 @@ export const toTypedSchema = <TSchema extends z.ZodType>(
   schema: TSchema
 ): TypedSchema<z.input<TSchema>, z.output<TSchema>> => ({
   __type: 'VVTypedSchema',
-  parse: async (values) => {
+  parse: async (
+    values
+  ): Promise<{ value?: z.output<TSchema>; errors: TypedSchemaError[] }> => {
     const result = await schema.safeParseAsync(values)
     if (result.success) return { value: result.data, errors: [] }
 

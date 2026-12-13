@@ -1,19 +1,25 @@
 import { type AuthError } from 'firebase/auth'
 
-export const getAuthErrorMessage = (error: AuthError) => {
+export const getAuthErrorMessage = (error: AuthError): string => {
   switch (error.code) {
-    case 'auth/email-already-in-use':
+    case 'auth/email-already-in-use': {
       return 'Email já em uso'
+    }
     case 'auth/wrong-password':
-    case 'auth/invalid-credential':
+    case 'auth/invalid-credential': {
       return 'Verifique suas credenciais'
-    case 'auth/invalid-email':
+    }
+    case 'auth/invalid-email': {
       return 'Email inválido'
-    case 'auth/user-not-found':
+    }
+    case 'auth/user-not-found': {
       return 'Usuário não existe'
-    case 'auth/internal-error':
+    }
+    case 'auth/internal-error': {
       return 'Erro interno'
-    default:
+    }
+    default: {
       return 'Erro desconhecido'
+    }
   }
 }

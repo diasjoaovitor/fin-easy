@@ -12,5 +12,5 @@ export const firebaseApp = initializeApp({
   measurementId: import.meta.env.VITE_APP_MEASUREMENT_ID
 })
 
-export const db = getFirestore(firebaseApp)
+export const firestore = getFirestore(firebaseApp)
 export const authConfig = getAuth(firebaseApp)
