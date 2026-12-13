@@ -1,27 +1,29 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+  generic="TSchema extends z.ZodType<GenericObject, GenericObject>"
+>
+import { type GenericObject, useField, useForm } from 'vee-validate'
 import type { z } from 'zod'
-import { useField, useForm } from 'vee-validate'
-import type { TAuthFormField } from '@/types'
+
 import { toTypedSchema } from '@/schemas'
+import type { TAuthFormField } from '@/types'
 
 const props = defineProps<{
   title: string
-  fields: TAuthFormField[]
-  schema: z.ZodType
-  request: (values: any) => Promise<void>
+  fields: readonly TAuthFormField<Extract<keyof z.input<TSchema>, string>>[]
+  schema: TSchema
+  request: (values: z.output<TSchema>) => Promise<void>
 }>()
 
-const { handleSubmit } = useForm({
+const { handleSubmit } = useForm<z.input<TSchema>, z.output<TSchema>>({
   validationSchema: toTypedSchema(props.schema)
 })
 
-const veeFields = props.fields.reduce(
-  (acc, field) => {
-    acc[field.name] = useField(field.name)
-    return acc
-  },
-  {} as Record<string, ReturnType<typeof useField>>
-)
+const veeFields: Record<string, ReturnType<typeof useField>> = {}
+for (const field of props.fields) {
+  veeFields[field.name] = useField(field.name)
+}
 
 const submit = handleSubmit(async (values) => {
   await props.request(values)

@@ -1,15 +1,23 @@
 import dayjs from 'dayjs'
-import { defineStore } from 'pinia'
 import { type AuthError, type User } from 'firebase/auth'
-import type { TFinanceModel, TYearModel } from '@/models'
-import type { TAlertProps, TArgsCreate } from '@/types'
-import { AuthService, FinanceService, YearService } from '@/services'
-import { getAuthErrorMessage, getCurrentPeriod, getCurrentYear } from '@/utils'
+import { defineStore } from 'pinia'
+
 import { authConfig } from '@/config'
+import type { TFinanceModel, TYearModel } from '@/models'
+import { AuthService, FinanceService, YearService } from '@/services'
+import type { TAlertProps, TCreateData } from '@/types'
+import { getAuthErrorMessage, getCurrentPeriod, getCurrentYear } from '@/utils'
 
 const authService = new AuthService()
 const financeService = new FinanceService()
 const yearService = new YearService()
+
+const CLOSED_ALERT: TAlertProps = { open: false, type: 'success', title: '' }
+
+const addYear = (years: TYearModel, date: string): TYearModel => {
+  const year = Number(dayjs(date).format('YYYY'))
+  return { ...years, years: [...new Set([...years.years, year])] }
+}
 
 const handler = async (
   callback: () => Promise<void>,
@@ -17,7 +25,7 @@ const handler = async (
     context,
     alert
   }: {
-    context: any
+    context: { isLoading: boolean; alert?: TAlertProps }
     alert: {
       success?: TAlertProps
       error: TAlertProps
@@ -48,7 +56,7 @@ export const useAppStore = defineStore('app', {
     years: { years: [getCurrentYear()] } as TYearModel,
     finances: [] as TFinanceModel[],
     isLoading: true,
-    alert: { open: false, type: 'success', title: '' } as TAlertProps
+    alert: { ...CLOSED_ALERT }
   }),
   actions: {
     async signUp({ email, password }: { email: string; password: string }) {
@@ -177,19 +185,11 @@ export const useAppStore = defineStore('app', {
         }
       )
     },
-    async createFinance(data: TArgsCreate<TFinanceModel>) {
+    async createFinance(data: TCreateData<TFinanceModel>) {
       await handler(
         async () => {
           await financeService.create(data)
-          const y = {
-            ...this.years,
-            years: Array.from(
-              new Set([
-                ...this.years.years,
-                Number(dayjs(data.date).format('YYYY'))
-              ])
-            )
-          }
+          const y = addYear(this.years, data.date)
           await yearService.update(y)
           this.years = y
           const p = dayjs(data.date).format('YYYY-MM')
@@ -213,19 +213,11 @@ export const useAppStore = defineStore('app', {
         }
       )
     },
-    async createRecurringFinance(data: TArgsCreate<TFinanceModel>[]) {
+    async createRecurringFinance(data: TCreateData<TFinanceModel>[]) {
       await handler(
         async () => {
           await financeService.createRecurring(data)
-          const y = {
-            ...this.years,
-            years: Array.from(
-              new Set([
-                ...this.years.years,
-                Number(dayjs(data[data.length - 1].date).format('YYYY'))
-              ])
-            )
-          }
+          const y = addYear(this.years, data.at(-1)!.date)
           await yearService.update(y)
           this.years = y
           const p = dayjs(data[0].date).format('YYYY-MM')
@@ -253,15 +245,7 @@ export const useAppStore = defineStore('app', {
       await handler(
         async () => {
           await financeService.update(data)
-          const y = {
-            ...this.years,
-            years: Array.from(
-              new Set([
-                ...this.years.years,
-                Number(dayjs(data.date).format('YYYY'))
-              ])
-            )
-          }
+          const y = addYear(this.years, data.date)
           await yearService.update(y)
           this.years = y
           const p = dayjs(data.date).format('YYYY-MM')

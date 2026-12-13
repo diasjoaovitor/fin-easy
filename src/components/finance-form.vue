@@ -1,16 +1,7 @@
 <script setup lang="ts">
-import { useField, useForm } from 'vee-validate'
 import dayjs from 'dayjs'
-import type { TFinanceModel, TFinanceType } from '@/models'
-import type { TArgsCreate, TFormMode } from '@/types'
-import { financeSchema, toTypedSchema, type TFinanceFormData } from '@/schemas'
-import {
-  formatCurrencyMask,
-  formatCurrencyToNumber,
-  getButtonColor,
-  transformToRecurringFinance
-} from '@/utils'
-import { useAppStore } from '@/stores'
+import { useField, useForm } from 'vee-validate'
+
 import { authConfig } from '@/config'
 import {
   expenseCategories,
@@ -18,6 +9,16 @@ import {
   recurringOptions,
   type TDefaultFinance
 } from '@/constants'
+import type { TFinanceModel, TFinanceType } from '@/models'
+import { financeSchema, type TFinanceFormData, toTypedSchema } from '@/schemas'
+import { useAppStore } from '@/stores'
+import type { TCreateData, TFormMode } from '@/types'
+import {
+  formatCurrencyMask,
+  formatCurrencyToNumber,
+  getButtonColor,
+  transformToRecurringFinance
+} from '@/utils'
 
 const appStore = useAppStore()
 
@@ -67,7 +68,7 @@ const color = computed(() =>
   typeField.value.value === '+' ? 'primary' : 'error'
 )
 
-const emit = defineEmits(['update:overlay'])
+const emit = defineEmits<{ 'update:overlay': [value: boolean] }>()
 
 watch(
   () => props.overlay,
@@ -92,7 +93,7 @@ watch(
 watch(
   () => dateField.value.value,
   (newDate) => {
-    dateField.value.value = dayjs(newDate as string).format('YYYY-MM-DD')
+    dateField.value.value = dayjs(newDate).format('YYYY-MM-DD')
   }
 )
 
@@ -135,9 +136,9 @@ const setCursorToEnd = (event: FocusEvent) => {
 
 const handleDelete = async () => {
   const { frequency, id, financeRef } = props.finance as TFinanceModel
-  frequency === null
-    ? await appStore.deleteFinance(id)
-    : await appStore.deleteRecurringFinance(financeRef)
+  await (frequency === null
+    ? appStore.deleteFinance(id)
+    : appStore.deleteRecurringFinance(financeRef))
   dialog.value = false
   overlay.value = false
 }
@@ -147,8 +148,8 @@ const submit = handleSubmit(async (values) => {
   const financeRef = crypto.randomUUID()
 
   if (props.mode === 'create') {
-    const data: TArgsCreate<TFinanceModel> = {
-      ...(props.finance as TDefaultFinance),
+    const data: TCreateData<TFinanceModel> = {
+      ...props.finance,
       ...values,
       value,
       userRef,

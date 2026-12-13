@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+
+import { authConfig } from '@/config'
 import { navItems } from '@/constants'
 import { useAppStore } from '@/stores'
-import { authConfig } from '@/config'
 
 const items = ref(navItems)
 const theme = ref('dark')
@@ -18,17 +19,17 @@ const store = useAppStore()
 
 const publicRoutes = ['/signin', '/signup', '/verify-email', '/reset-password']
 
-authConfig.onAuthStateChanged((u) => {
-  if (u?.emailVerified) {
-    router.push('/')
-  } else if (u?.emailVerified === false) {
-    router.push('/verify-email')
+authConfig.onAuthStateChanged((currentUser) => {
+  if (currentUser?.emailVerified) {
+    void router.push('/')
+  } else if (currentUser?.emailVerified === false) {
+    void router.push('/verify-email')
     return
   } else {
-    router.push('/signin')
+    void router.push('/signin')
   }
 
-  user.value = u
+  user.value = currentUser
   store.isLoading = false
 })
 

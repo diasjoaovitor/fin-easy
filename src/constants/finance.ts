@@ -1,9 +1,9 @@
 import type { TFinanceModel } from '@/models'
-import type { TArgsCreate } from '@/types'
+import type { TCreateData } from '@/types'
 import { getCurrentDate } from '@/utils'
 
 export type TDefaultFinance = Omit<
-  TArgsCreate<TFinanceModel>,
+  TCreateData<TFinanceModel>,
   'userRef' | 'financeRef'
 >
 

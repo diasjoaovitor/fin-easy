@@ -1,17 +1,16 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
+
 import { authConfig } from '@/config'
 import { useAppStore } from '@/stores'
-import { useRouter } from 'vue-router'
 
 const user = authConfig.currentUser
 
 const store = useAppStore()
 const router = useRouter()
 
-if (user) {
-  if (user.emailVerified) {
-    router.push('/')
-  }
+if (user?.emailVerified) {
+  void router.push('/')
 }
 
 const email = user?.email

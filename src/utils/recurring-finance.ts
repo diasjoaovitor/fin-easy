@@ -1,12 +1,13 @@
+import type { IRRuleOptions } from '@rschedule/core/rules/ICAL_RULES'
 import dayjs from 'dayjs'
+
 import { Rule } from '@/config'
 import type { TFinanceModel, TFrequencyType } from '@/models'
-import type { TArgsCreate } from '@/types'
-import type { IRRuleOptions } from '@rschedule/core/rules/ICAL_RULES'
+import type { TCreateData } from '@/types'
 
 export const transformToRecurringFinance = (
-  finance: TArgsCreate<TFinanceModel>
-): TArgsCreate<TFinanceModel>[] => {
+  finance: TCreateData<TFinanceModel>
+): TCreateData<TFinanceModel>[] => {
   const { frequency: recurringType, numberOfRepeats, date } = finance
 
   const rule = new Rule({
@@ -14,14 +15,13 @@ export const transformToRecurringFinance = (
     start: dayjs(date)
   } as IRRuleOptions & { frequency: TFrequencyType })
 
-  const finances = rule
-    .occurrences({ take: numberOfRepeats })
-    .toArray()
-    .map((date, index) => ({
-      ...finance,
-      date: dayjs(date.toISOString()).format('YYYY-MM-DD'),
-      numberOfRepeat: finance.numberOfRepeat + index
-    }))
+  // `occurrences()` returns rschedule's own iterator, which has no `map()`
+  const occurrences = rule.occurrences({ take: numberOfRepeats }).toArray()
+  const finances = occurrences.map((date, index) => ({
+    ...finance,
+    date: dayjs(date.toISOString()).format('YYYY-MM-DD'),
+    numberOfRepeat: finance.numberOfRepeat + index
+  }))
 
   return finances
 }

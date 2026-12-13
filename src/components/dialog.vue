@@ -8,7 +8,7 @@ const props = defineProps<{
 
 const dialog = ref(props.dialog)
 
-const emit = defineEmits(['close:dialog'])
+const emit = defineEmits<{ 'close:dialog': [value: boolean] }>()
 
 watchEffect(() => {
   dialog.value = props.dialog

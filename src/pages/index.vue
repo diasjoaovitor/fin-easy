@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import dayjs from 'dayjs'
+
 import { defaultFinance, months, type TDefaultFinance } from '@/constants'
 import type { TFinanceModel } from '@/models'
 import { useAppStore } from '@/stores'
 import type { TFormMode, TWalletData } from '@/types'
 import { getCurrentMonth, getCurrentYear, getPeriod, getWallet } from '@/utils'
-import dayjs from 'dayjs'
 
 const appStore = useAppStore()
 
@@ -70,10 +71,12 @@ const handleYearChange = (value: number) => {
 
 const updateFormOverlay = (value: boolean) => {
   formOverlay.value = value
-  if (!value) {
-    finance.value = defaultFinance as TFinanceModel
-    mode.value = 'create'
+  if (value) {
+    return
   }
+
+  finance.value = defaultFinance
+  mode.value = 'create'
 }
 
 const selectFinance = (value: TFinanceModel) => {

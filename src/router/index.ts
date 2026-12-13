@@ -6,22 +6,30 @@ const router = createRouter({
   routes: routes
 })
 
-router.onError((err, to) => {
-  if (err?.message?.includes?.('Failed to fetch dynamically imported module')) {
-    if (!localStorage.getItem('vuetify:dynamic-reload')) {
+router.onError((error, to) => {
+  if (
+    error?.message?.includes?.('Failed to fetch dynamically imported module')
+  ) {
+    if (localStorage.getItem('vuetify:dynamic-reload')) {
+      console.error(
+        'Dynamic import error, reloading page did not fix it',
+        error
+      )
+    } else {
       console.log('Reloading page to fix dynamic import error')
       localStorage.setItem('vuetify:dynamic-reload', 'true')
       location.assign(to.fullPath)
-    } else {
-      console.error('Dynamic import error, reloading page did not fix it', err)
     }
   } else {
-    console.error(err)
+    console.error(error)
   }
 })
 
-router.isReady().then(() => {
+const clearDynamicReloadFlag = async (): Promise<void> => {
+  await router.isReady()
   localStorage.removeItem('vuetify:dynamic-reload')
-})
+}
+
+void clearDynamicReloadFlag()
 
 export { router }

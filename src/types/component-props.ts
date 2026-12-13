@@ -9,8 +9,8 @@ export type TAlertProps = {
   text?: string
 }
 
-export type TAuthFormField = {
-  name: string
+export type TAuthFormField<TName extends string = string> = {
+  name: TName
   label: string
   type: InputTypeHTMLAttribute
 }

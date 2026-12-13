@@ -5,8 +5,8 @@ defineProps<{
   year: number
   years: number[]
   month: string
-  handleMonthChange: (e: string) => void
-  handleYearChange: (e: number) => void
+  handleMonthChange: (month: string) => void
+  handleYearChange: (year: number) => void
 }>()
 </script>
 
