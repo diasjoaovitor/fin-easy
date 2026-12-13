@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 // Plugins
 import { fileURLToPath, URL } from 'node:url'
 
@@ -69,5 +70,18 @@ export default defineConfig({
         api: 'modern-compiler'
       }
     }
+  },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'jsdom',
+          include: ['src/**/*.test.ts'],
+          setupFiles: ['./vitest.setup.ts']
+        }
+      }
+    ]
   }
 })

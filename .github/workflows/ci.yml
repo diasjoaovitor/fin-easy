@@ -49,3 +49,6 @@ jobs:
 
       - name: Spelling
         run: pnpm spell:check
+
+      - name: Unit tests
+        run: pnpm test

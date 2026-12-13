@@ -34,4 +34,4 @@ Group findings by severity, most severe first:
 
 For each finding: `path:line`, the current text, the proposed text and a one-line reason. Mark renames of exported symbols, components or files, since they touch other files; list where they're used. Skip categories with no findings.
 
-Then ask which findings to apply. Apply renames across every usage (code, templates, tests, docs), then run the checks: `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test` (#5).
+Then ask which findings to apply. Apply renames across every usage (code, templates, tests, docs), then run the checks: `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test`.

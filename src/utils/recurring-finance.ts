@@ -1,7 +1,7 @@
 import type { IRRuleOptions } from '@rschedule/core/rules/ICAL_RULES'
 import dayjs from 'dayjs'
 
-import { Rule } from '@/config'
+import { Rule } from '@/config/rschedule'
 import type { TFinanceModel, TFrequencyType } from '@/models'
 import type { TCreateData } from '@/types'
 
