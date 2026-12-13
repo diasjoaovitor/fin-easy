@@ -11,6 +11,8 @@
     "dev": "vite",
     "build": "vue-tsc --build && vite build",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "type-check": "vue-tsc --build",
     "eslint:check": "eslint . --max-warnings 0",
     "eslint:fix": "eslint . --fix",
@@ -55,6 +57,7 @@
     "eslint-plugin-vue": "10.13.0",
     "husky": "9.1.7",
     "jiti": "2.7.0",
+    "jsdom": "31.0.1",
     "lint-staged": "15.2.11",
     "prettier": "3.4.2",
     "sass-embedded": "1.83.0",
@@ -65,6 +68,7 @@
     "unplugin-vue-router": "0.10.9",
     "vite": "5.4.11",
     "vite-plugin-vuetify": "2.0.4",
+    "vitest": "3.2.7",
     "vue-tsc": "2.1.10"
   }
 }

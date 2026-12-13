@@ -24,6 +24,7 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 - The exact-version rule does not apply to MCP servers (`.mcp.json`) or scripts, which may use `@latest` (e.g. `pnpm dlx @playwright/mcp@latest`). They must still run through `pnpm dlx`.
 - The Node version is pinned in `.nvmrc` (`lts/krypton`), and `engines.node` (`24.x`) in `package.json` follows its major, for hosts that ignore `.nvmrc`. The pnpm version is in `packageManager`; Vercel uses it through `ENABLE_EXPERIMENTAL_COREPACK=1`.
 - TypeScript stays on `~6.0`, as in `create-vue`, until `vue-tsc` supports TypeScript 7 (#6).
+- Vitest stays on 3.x while the project is on Vite 5: Vitest 4 and later need Vite 6 or newer. Upgrade it along with Vite (#6).
 - `firebase-tools` is a devDependency: run its CLI with `pnpm exec firebase` (#8).
 - `@/*` resolves to `src/*`.
 
@@ -33,8 +34,8 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 pnpm dev              # start the Firebase emulators and the dev server (emulators: #8)
 pnpm build            # type-check and production build (vue-tsc + vite build)
 pnpm preview          # serve the production build locally
-pnpm test             # run the Vitest unit tests once (#5)
-pnpm test:watch       # run the Vitest unit tests in watch mode (#5)
+pnpm test             # run the Vitest unit tests once
+pnpm test:watch       # run the Vitest unit tests in watch mode
 pnpm test:e2e         # restart the emulators and run the Playwright e2e tests (#11)
 pnpm test:e2e:ui      # restart the emulators and run the e2e tests in Playwright's UI mode (#11)
 pnpm type-check       # type-check (vue-tsc --build)
@@ -205,7 +206,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 ### Git hooks (husky)
 
-- `pre-commit`: runs `lint-staged` on the staged files only: ESLint, Prettier and cspell, and `vitest related --project unit` for the code files (#5).
+- `pre-commit`: runs `lint-staged` on the staged files only: ESLint, Prettier and cspell, and `vitest related --run --project unit` for the code files.
 - `commit-msg`: rewrites plain prefixes (`feat:`, `fix:`...) to the emoji version from the Commit Rules below and validates them with `commitlint` (`commitlint-config-emoji-convention`). Type the plain word and let the hook add the emoji.
 - `pre-push`: runs `pnpm type-check`, and `pnpm test:e2e` after #11.
 
@@ -213,7 +214,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 ```text
 src/
-├── **/*.test.ts         # unit tests (Vitest), next to the code they test (#5)
+├── **/*.test.ts         # unit tests (Vitest), next to the code they test
 └── tests/
     ├── _mocks/          # fixtures
     ├── _utils/          # unit test helpers
@@ -222,7 +223,7 @@ src/
     └── seed.ts          # data of `pnpm db:seed` (#8)
 ```
 
-- **Vitest** (#5) — unit tests only, which run in seconds, with no network and no emulators: pure functions (recurrence, wallet, formatters, period, error mapping) and error scenarios that need to force a database rejection, with `vi.spyOn(financeModel, 'create').mockRejectedValueOnce(...)` in the store or composable. One test file per module, with the same name (`utils.ts` → `utils.test.ts`). Each file mocks only what it uses; there are no global mocks, and `vitest.setup.ts` restores every mock before each test. Every file runs in `jsdom`. Component tests, when worth it, use `@testing-library/vue` (decision D5).
+- **Vitest** — unit tests only, which run in seconds, with no network and no emulators: pure functions (recurrence, wallet, formatters, period, error mapping) and error scenarios that need to force a database rejection, with `vi.spyOn(financeModel, 'create').mockRejectedValueOnce(...)` in the store or composable. One test file per module, with the same name (`utils.ts` → `utils.test.ts`). Each file mocks only what it uses; there are no global mocks, and `vitest.setup.ts` restores every mock before each test. Every file runs in `jsdom`. Component tests, when worth it, use `@testing-library/vue` (decision D5).
 - **Playwright** (#11) — every end-to-end UI flow (sign-up, email verification, sign-in, create/edit/delete a simple and a recurring entry, period change), in a real browser, against the Firebase emulators. Each `test()` creates its own user through the orchestrator and seeds only the data it needs; since each user's data is isolated under `users/{uid}`, the tests run in parallel (`fullyParallel`) and never clear the emulator.
 - `orchestrator.ts` reuses the real models in plain Node against the emulators, which only works because `src/infra/firebase-config.ts` falls back to `process.env` when `import.meta.env` doesn't exist.
 - Only test logic we wrote. Don't test library behavior (Vuetify, Zod, VeeValidate, rschedule).
@@ -232,7 +233,7 @@ src/
 `.github/workflows/ci.yml` runs only on pull requests and repeats the hooks' checks, which can be skipped with `--no-verify`. A ruleset on `main` requires the jobs to pass before merging. The jobs use the committed `.env.development`, with no secrets.
 
 - **`commitlint`** — validates every commit of the PR (`--from` the base SHA, `--to` the head SHA).
-- **`check`** — `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test` (#5).
+- **`check`** — `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test`.
 - **`e2e`** — installs Java and Playwright's Chromium and runs `pnpm test:e2e`. On failure, `test-results/` and `firebase-emulators.log` are kept as artifacts (#11).
 
 When renaming a job, update the required checks in the `main` ruleset (Settings → Rules).
