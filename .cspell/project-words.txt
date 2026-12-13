@@ -14,5 +14,6 @@ nvmrc
 protobufjs
 rschedule
 saidas
+vercel
 vuetify
 wght
