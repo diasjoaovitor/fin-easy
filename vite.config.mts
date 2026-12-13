@@ -3,39 +3,24 @@
 import { fileURLToPath, URL } from 'node:url'
 
 import Vue from '@vitejs/plugin-vue'
-import AutoImport from 'unplugin-auto-import/vite'
 import Fonts from 'unplugin-fonts/vite'
-import Components from 'unplugin-vue-components/vite'
-import VueRouter from 'unplugin-vue-router/vite'
 // Utilities
 import { defineConfig } from 'vite'
+import VueDevTools from 'vite-plugin-vue-devtools'
 import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
+import VueRouter from 'vue-router/vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     VueRouter({
-      dts: 'src/typed-router.d.ts'
-    }),
-    AutoImport({
-      imports: [
-        'vue',
-        {
-          'vue-router/auto': ['useRoute', 'useRouter']
-        }
-      ],
-      dts: 'src/auto-imports.d.ts',
-      eslintrc: {
-        enabled: true
-      },
-      vueTemplate: true
-    }),
-    Components({
-      dts: 'src/components.d.ts'
+      dts: 'src/typed-router.d.ts',
+      caseSensitive: true
     }),
     Vue({
       template: { transformAssetUrls }
     }),
+    VueDevTools(),
     // https://github.com/vuetifyjs/vuetify-loader/tree/master/packages/vite-plugin#readme
     Vuetify({
       autoImport: true,
@@ -54,22 +39,13 @@ export default defineConfig({
       }
     })
   ],
-  define: { 'process.env': {} },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('src', import.meta.url))
-    },
-    extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue']
+    }
   },
   server: {
     port: 3000
-  },
-  css: {
-    preprocessorOptions: {
-      sass: {
-        api: 'modern-compiler'
-      }
-    }
   },
   test: {
     projects: [

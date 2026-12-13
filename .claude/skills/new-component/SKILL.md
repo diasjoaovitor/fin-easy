@@ -20,7 +20,7 @@ Until #9 and #10 are merged, components still live flat in `src/components/`. Pu
    - events with typed `defineEmits<{ ... }>()`, never callback props (except where the return value is needed);
    - `defineModel()` for any value bound with `v-model` (e.g. a dialog's open state or a selected period), never a prop + local ref + `watch`;
    - handlers named `handle[Subject][Action]`, booleans `is*`/`has*`;
-   - Vuetify components (auto-imported) and utility classes before custom CSS; Vue APIs and our own components imported explicitly (after #6);
+   - Vuetify components (auto-imported) and utility classes before custom CSS; Vue APIs and our own components imported explicitly;
    - semantics: `v-btn` with `to`/`href` for navigation, never `<div @click>`; `aria-label` on icon-only buttons; a `label` on every input; a title on dialogs;
    - UI copy in Portuguese (pt-BR);
    - forms validated with a Zod schema through `toTypedSchema` (`src/schemas/typed-schema.ts`);

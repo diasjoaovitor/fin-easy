@@ -8,9 +8,6 @@
     ".git",
     "pnpm-lock.yaml",
     "src/typed-router.d.ts",
-    "src/components.d.ts",
-    "src/auto-imports.d.ts",
-    ".eslintrc-auto-import.json",
     "cspell.json",
     "docs/modernization-spec.md",
     ".cspell/project-words.txt"
