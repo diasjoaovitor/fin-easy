@@ -1,5 +1,3 @@
-import dayjs from 'dayjs'
-
 import { RECURRING_LABELS } from '@/constants/recurring-options'
 
 import { requiredString, z } from './zod'
@@ -13,14 +11,9 @@ export const financeSchema = z.object({
     (value) => Number.parseInt(value.replaceAll(/\D/g, '')) > 0,
     'Valor deve ser maior que zero'
   ),
-  // VDateInput emits a Date before FinanceForm's watcher formats it
-  date: z.preprocess(
-    (value) =>
-      value instanceof Date ? dayjs(value).format('YYYY-MM-DD') : value,
-    requiredString('Data é obrigatória').refine(
-      (value) => !Number.isNaN(Date.parse(value)),
-      'Data inválida'
-    )
+  date: requiredString('Data é obrigatória').refine(
+    (value) => !Number.isNaN(Date.parse(value)),
+    'Data inválida'
   ),
   category: requiredString('Categoria é obrigatória'),
   frequency: z.enum(RECURRING_LABELS, {

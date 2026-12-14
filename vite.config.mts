@@ -44,6 +44,19 @@ export default defineConfig({
       '@': fileURLToPath(new URL('src', import.meta.url))
     }
   },
+  // Components that open an overlay are pre-bundled: when Vite discovers one on
+  // first use, it re-optimizes and reloads, and the overlay ends up under other
+  // layers in dev
+  optimizeDeps: {
+    include: [
+      'vuetify/components/VDateInput',
+      'vuetify/components/VDialog',
+      'vuetify/components/VMenu',
+      'vuetify/components/VNavigationDrawer',
+      'vuetify/components/VOverlay',
+      'vuetify/components/VSelect'
+    ]
+  },
   server: {
     port: 3000
   },

@@ -129,7 +129,7 @@ const selectFinance = (value: TFinanceModel) => {
   </section>
   <div class="position-sticky bottom-0 text-right">
     <v-btn icon="mdi-plus" color="primary" @click="formOverlay = !formOverlay">
-      <v-icon class="text-h4">mdi-plus</v-icon>
+      <v-icon class="text-headline-large">mdi-plus</v-icon>
     </v-btn>
   </div>
   <FinanceForm

@@ -52,7 +52,7 @@ git switch -c 'feat/incomes-page#12'
 
 ## 5. Implement and test
 
-- Use the Context7 MCP for the documentation of any library, framework or CLI (Vue, Vue Router, Pinia, VeeValidate, Zod, Firebase, Vite...), and the Vuetify MCP for Vuetify component APIs and the v3 → v4 migration.
+- Use the Context7 MCP for the documentation of any library, framework or CLI (Vue, Vue Router, Pinia, VeeValidate, Zod, Firebase, Vite...), and the Vuetify MCP for Vuetify component APIs.
 - Adding a shared component or a page's private one? Use the `new-component` skill.
 - Designing or reshaping UI? Use the `frontend-design` skill, keeping Vuetify components and utility classes over custom CSS (see Components in [`AGENTS.md`](../AGENTS.md)).
 - After changing anything under `src/components`, `src/pages` or `src/layouts`, run the `ui-reviewer` subagent.

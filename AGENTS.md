@@ -239,7 +239,7 @@ When renaming a job, update the required checks in the `main` ruleset (Settings 
 
 ### AI tooling
 
-- **MCPs** (`.mcp.json`): **Context7** for library docs (Vue, Vuetify, Vue Router, Pinia, VeeValidate, Zod, Firebase, Vite...); **Playwright** to open the app in the browser and check a change; **Vuetify MCP** (hosted, `https://mcp.vuetifyjs.com/mcp`) for Vuetify component APIs and the v3 → v4 migration (#7). The **Firebase** MCP comes with #8; it uses the account signed in to the `firebase` CLI, that is, the **production** project: only read data when the user asks, and never write or delete anything on their behalf.
+- **MCPs** (`.mcp.json`): **Context7** for library docs (Vue, Vuetify, Vue Router, Pinia, VeeValidate, Zod, Firebase, Vite...); **Playwright** to open the app in the browser and check a change; **Vuetify MCP** (hosted, `https://mcp.vuetifyjs.com/mcp`) for Vuetify component APIs. The **Firebase** MCP comes with #8; it uses the account signed in to the `firebase` CLI, that is, the **production** project: only read data when the user asks, and never write or delete anything on their behalf.
 - **Skills** (`.claude/skills/`):
   - `new-component` — a new shared component in `components/ui` or `components/blocks`, or a page's private one.
   - `review-copy` — reviews naming, comments, test descriptions, UI copy and docs.
