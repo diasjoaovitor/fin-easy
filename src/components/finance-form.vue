@@ -2,7 +2,6 @@
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
 
-import { authConfig } from '@/config'
 import {
   expenseCategories,
   incomeCategories,
@@ -29,8 +28,6 @@ const props = defineProps<{
   mode: TFormMode
   overlay: boolean
 }>()
-
-const userRef = authConfig.currentUser?.uid as string
 
 const overlay = ref(props.overlay)
 
@@ -147,7 +144,6 @@ const submit = handleSubmit(async (values) => {
       ...props.finance,
       ...values,
       value,
-      userRef,
       financeRef,
       frequency: null
     }

@@ -1,5 +1,7 @@
 allowBuilds:
+  '@firebase/util': true
   esbuild: true
   protobufjs: false
+  re2: true
   vue-demi: true
 minimumReleaseAge: 10080

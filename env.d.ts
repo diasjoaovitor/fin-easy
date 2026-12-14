@@ -1,5 +1,11 @@
 /// <reference types="vite/client" />
 
-// Vuetify 3 ships no types for `vuetify/styles`, which TypeScript 6 requires for side-effect imports
-// (`noUncheckedSideEffectImports`). Vuetify 4 does: remove this with #7.
-declare module 'vuetify/styles'
+interface ImportMetaEnv {
+  readonly VITE_API_KEY: string
+  readonly VITE_AUTH_DOMAIN: string
+  readonly VITE_PROJECT_ID: string
+  readonly VITE_STORAGE_BUCKET: string
+  readonly VITE_MESSAGING_SENDER_ID: string
+  readonly VITE_APP_ID: string
+  readonly VITE_MEASUREMENT_ID: string
+}

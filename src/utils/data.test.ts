@@ -1,3 +1,4 @@
+import { Timestamp } from 'firebase/firestore'
 import { describe, expect, it } from 'vitest'
 
 import type { TFinanceModel, TFinanceType } from '@/models'
@@ -6,7 +7,6 @@ import { getWallet } from './data'
 
 const createFinance = (type: TFinanceType, value: number): TFinanceModel => ({
   id: crypto.randomUUID(),
-  userRef: 'user-id',
   type,
   value,
   category: 'Outros',
@@ -15,8 +15,8 @@ const createFinance = (type: TFinanceType, value: number): TFinanceModel => ({
   frequency: null,
   numberOfRepeats: 1,
   numberOfRepeat: 1,
-  createdAt: '2025-01-15T00:00:00',
-  updatedAt: '2025-01-15T00:00:00'
+  createdAt: Timestamp.now(),
+  updatedAt: Timestamp.now()
 })
 
 describe('getWallet', () => {

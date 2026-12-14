@@ -1,12 +1,13 @@
 import type { TCreateData, TUpdateData } from '@/types'
 
 export interface IFinanceService<T> {
-  findByPeriod: (period: string, userRef: string) => Promise<T[]>
+  findByPeriod: (period: string) => Promise<T[]>
   findRecurring: (financeRef: string) => Promise<T[]>
-  create: (data: TCreateData<T>) => Promise<void>
-  createRecurring: (data: TCreateData<T>[]) => Promise<void>
-  update: (data: TUpdateData<T>) => Promise<void>
-  updateRecurring: (data: TUpdateData<T>[]) => Promise<void>
-  delete: (id: string) => Promise<void>
-  deleteRecurring: (ids: string[]) => Promise<void>
+  findYears: () => Promise<number[]>
+  create: (data: TCreateData<T>) => Promise<T>
+  createRecurring: (data: TCreateData<T>[]) => Promise<T[]>
+  update: (data: TUpdateData<T>) => Promise<T>
+  updateRecurring: (data: TUpdateData<T>[]) => Promise<T[]>
+  delete: (id: string) => Promise<string>
+  deleteRecurring: (ids: string[]) => Promise<string[]>
 }

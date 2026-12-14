@@ -8,7 +8,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "pnpm services:up && vite",
     "build": "vue-tsc --build && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -19,6 +19,9 @@
     "prettier:check": "prettier --check .",
     "prettier:fix": "prettier --write .",
     "spell:check": "cspell --no-progress --dot .",
+    "services:up": "node src/infra/scripts/emulators.ts up",
+    "services:down": "node src/infra/scripts/emulators.ts down",
+    "db:seed": "pnpm services:up && node src/infra/scripts/seed.ts",
     "prepare": "husky"
   },
   "dependencies": {
@@ -27,7 +30,7 @@
     "@rschedule/dayjs-date-adapter": "1.2.3",
     "@vue/devtools-api": "8.2.1",
     "dayjs": "1.11.13",
-    "firebase": "11.1.0",
+    "firebase": "13.4.0",
     "pinia": "4.1.0",
     "vee-validate": "4.15.0",
     "vue": "3.5.47",
@@ -55,6 +58,7 @@
     "eslint-plugin-simple-import-sort": "14.0.0",
     "eslint-plugin-unicorn": "80.0.0",
     "eslint-plugin-vue": "10.13.0",
+    "firebase-tools": "15.38.1",
     "husky": "9.1.7",
     "jiti": "2.7.0",
     "jsdom": "31.0.1",

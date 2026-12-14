@@ -1,6 +1,6 @@
 # Development workflow
 
-How work goes from an idea to a merged change. Most steps are backed by something in the repository (issue template, git hooks, CI and the rules in `AGENTS.md`). The pull request format, the merge method and closing the issue from the pull request (sections 8 and 9) are conventions defined here. A step that depends on tooling not in place yet names the issue that adds it, e.g. "(#8)", as in `AGENTS.md`.
+How work goes from an idea to a merged change. Most steps are backed by something in the repository (issue template, git hooks, CI and the rules in `AGENTS.md`). The pull request format, the merge method and closing the issue from the pull request (sections 8 and 9) are conventions defined here. A step that depends on tooling not in place yet names the issue that adds it, e.g. "(#11)", as in `AGENTS.md`.
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ git switch -c 'feat/incomes-page#12'
 - Adding a shared component or a page's private one? Use the `new-component` skill.
 - Designing or reshaping UI? Use the `frontend-design` skill, keeping Vuetify components and utility classes over custom CSS (see Components in [`AGENTS.md`](../AGENTS.md)).
 - After changing anything under `src/components`, `src/pages` or `src/layouts`, run the `ui-reviewer` subagent.
-- Check a UI change in the browser with the Playwright MCP, against `pnpm dev` and the Firebase emulators (#8). `pnpm db:seed` creates a verified user with sample data.
+- Check a UI change in the browser with the Playwright MCP, against `pnpm dev` and the Firebase emulators. `pnpm db:seed` creates a verified user with sample data.
 - Install dependencies with `pnpm add -E <pkg>` (or `pnpm add -D -E <pkg>`), so versions stay pinned.
 - Add or update tests alongside the code: unit tests as `src/**/*.test.ts` (Vitest) and end-to-end tests in `src/tests/e2e` (Playwright, #11). Test only our own logic (see Testing in [`AGENTS.md`](../AGENTS.md)); a task asking for any other test is dropped.
 - If the task changes a convention, update `AGENTS.md` and `README.md` in the same branch.
@@ -98,7 +98,7 @@ Open a pull request against `main` (`gh pr create` or the GitHub UI), in English
 
 1. In the issue, tick every completed checklist item (`- [x]`). Do not close an issue with unchecked items unless they were dropped or moved, and say so in a comment.
 2. Merge with **Create a merge commit** (or **Rebase and merge**). Both keep every commit of the pull request as it was linted by CI. The merge commit itself (`Merge pull request #...`) is created on `main` after CI runs, so it is never checked by `commitlint` and does not need to follow the Commit Rules.
-3. If the pull request changed `firestore.rules`, publish them with `pnpm exec firebase deploy --only firestore:rules`; if it needs a data migration, run its script in `scripts/` with a `.env.production.local` (#8).
+3. If the pull request needs a data migration, run its script in `scripts/` with a `.env.production.local`; then, if it changed `firestore.rules`, publish them with `pnpm exec firebase deploy --only firestore:rules`.
 4. Delete the branch, then update the local `main`:
 
    ```bash

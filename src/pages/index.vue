@@ -62,7 +62,7 @@ watch(
 watch(
   () => appStore.years,
   (newValue) => {
-    years.value = newValue.years
+    years.value = newValue
   }
 )
 

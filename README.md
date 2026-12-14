@@ -18,20 +18,32 @@ Projeto desenvolvido como parte dos meus estudos em **Vue.js**, sendo este, meu 
 
 ## 💿 Instalação
 
-Requer o Node 24 (versão em `.nvmrc`) e o pnpm, que o `corepack enable` instala na versão definida em `package.json`.
+Requer o Node 24 (versão em `.nvmrc`), o pnpm, que o `corepack enable` instala na versão definida em `package.json`, e o Java, usado pelos emuladores do Firebase.
 
 ```sh
 git clone https://github.com/diasjoaovitor/fin-easy.git
 cd fin-easy
-mv .env.example .env
-```
-
-Crie um projeto no [Firebase](https://firebase.google.com/), preencha as variáveis de configuração no arquivo `.env` e habilite o `Firestore` e o `Authentication`.
-
-```sh
 pnpm install
 pnpm dev
 ```
+
+Fora de produção, a aplicação usa os emuladores de Auth e Firestore do Firebase, com os valores do `.env.development`. Não é preciso criar nenhum projeto nem configurar segredos. O `pnpm dev` sobe os emuladores antes do servidor, e o `pnpm db:seed` cria um usuário verificado com dados de exemplo. As credenciais dele ficam em `seed-credentials.json`. A interface dos emuladores fica em http://localhost:4000.
+
+## 🔑 Variáveis de ambiente
+
+As variáveis de produção ficam na Vercel. Para usá-las localmente, por exemplo num script de `scripts/`, crie um `.env.production.local`, que o git ignora.
+
+| Variável                   | Descrição                                   |
+| -------------------------- | ------------------------------------------- |
+| `VITE_API_KEY`             | Chave de API do app web do Firebase         |
+| `VITE_AUTH_DOMAIN`         | Domínio do Firebase Authentication          |
+| `VITE_PROJECT_ID`          | ID do projeto no Firebase                   |
+| `VITE_STORAGE_BUCKET`      | Bucket do Cloud Storage do projeto          |
+| `VITE_MESSAGING_SENDER_ID` | ID do remetente do Firebase Cloud Messaging |
+| `VITE_APP_ID`              | ID do app web no Firebase                   |
+| `VITE_MEASUREMENT_ID`      | ID de métricas do Google Analytics          |
+
+As regras do Firestore (`firestore.rules`) não são publicadas pela Vercel. Depois do merge de uma mudança nelas, publique-as com `pnpm exec firebase deploy --only firestore:rules`.
 
 ## 🤝 Contribuindo
 

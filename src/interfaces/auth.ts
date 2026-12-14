@@ -5,5 +5,6 @@ export interface IAuthService {
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
   resendEmailVerification: (user: User) => Promise<void>
+  refreshEmailVerification: (user: User) => Promise<boolean>
   resetPassword: (email: string) => Promise<void>
 }
