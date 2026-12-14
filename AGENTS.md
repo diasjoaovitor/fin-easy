@@ -2,7 +2,7 @@
 
 Guidance for AI agents (Claude Code and others) working in this repository. `CLAUDE.md` only imports this file.
 
-This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#9)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
+This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#10)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
 
 ## Project Conventions
 
@@ -72,7 +72,7 @@ pnpm playwright test src/tests/e2e/finance.spec.ts
 
 ### Project structure
 
-Target structure (#9, #10):
+Target structure (#10):
 
 ```text
 src/
@@ -81,7 +81,7 @@ src/
 │   └── blocks/<domain>/ # Domain components reused by more than one page (FinanceForm, FinanceList, PeriodSelect)
 ├── composables/         # Shared composables (use-<name>.ts)
 ├── constants/           # Shared constants
-├── infra/               # firebase-config.ts, database.ts, errors.ts, dayjs.ts, rschedule.ts, scripts/
+├── infra/               # firebase-config.ts, database.ts, errors.ts, rschedule.ts, zod.ts, scripts/
 ├── layouts/             # App shell of each route group
 ├── models/<domain>/     # model.ts (<domain>Model), types.ts, schema.ts, utils.ts
 ├── pages/               # File-based routes (vue-router 5), kebab-case pt-BR segments
@@ -98,11 +98,11 @@ src/
 
 Outside `src/`: `docs/` (project docs) and `scripts/` (production migration scripts, run by hand).
 
-Today the code still has `config/`, `services/` (classes), `interfaces/`, `schemas/`, a single `stores/app.ts` and the components flat in `components/`; #9 and #10 move them to the structure above.
+Today the code still has a single options store (`stores/app.ts`) and the components flat in `components/`; #10 moves them to the structure above.
 
-#### Layers (#9)
+#### Layers
 
-Layers only import from the ones below them, and ESLint (`no-restricted-imports`) enforces the direction:
+Layers only import from the ones below them (any of them, not just the next one), and ESLint (`@typescript-eslint/no-restricted-imports` in `eslint.config.ts`) enforces the direction:
 
 ```text
 pages, layouts → components, composables → stores → models → infra
@@ -110,14 +110,14 @@ pages, layouts → components, composables → stores → models → infra
 
 - `constants`, `types` and `utils` are leaves: they import from no layer, only from other leaves.
 - `infra` and the leaves may import types from `@/models/*/types` (`import type`), but not code.
-- Only `src/infra/database.ts` imports the Firestore SDK, and only `src/infra/firebase-config.ts` initializes Firebase.
+- Only `src/infra/database.ts` and `src/infra/firebase-config.ts` import the Firestore SDK, and only `firebase-config.ts` initializes Firebase. The models build their queries with the `where`, `orderBy` and `limit` that `database.ts` re-exports; `import type` from `firebase/firestore` is allowed anywhere.
 - Tests (`*.test.ts` and `src/tests/`) are outside the layer rule.
 
-**`src/infra/`** — `database.ts` exposes a generic `database` object (`findUniqueById`, `findMany` with `queryConstraints`, `create`, `createMany`, `update`, `updateMany`, `deleteUniqueById`, `deleteMany`) over Firestore. Every document automatically gets `id`, `createdAt` and `updatedAt` (`serverTimestamp()` in the database, `Timestamp.now()` in the returned value), and batch writes are split in chunks of 500. Data is per user: the models build the path with `getUserPath(PATH)`, which returns `users/${uid}/${PATH}`. `errors.ts` defines `AppError` (`message` and `action`, in pt-BR) and maps the Firebase errors to it in a single place.
+**`src/infra/`** — `database.ts` exposes a generic `database` object (`findUniqueById`, `findMany` with `queryConstraints`, `create`, `createMany`, `update`, `updateMany`, `deleteUniqueById`, `deleteMany`) over Firestore. Every document automatically gets `id`, `createdAt` and `updatedAt` (`serverTimestamp()` in the database, `Timestamp.now()` in the returned value), and batch writes are split in chunks of 500. Data is per user: the models build the path with `getUserPath(PATH)`, which returns `users/${uid}/${PATH}`. `errors.ts` defines `AppError` (`message` and `action`, in pt-BR) and `toAppError(error)`, which maps the Firebase and Zod errors to it in a single place: add new Firebase codes there. `zod.ts` sets the pt-BR messages and holds the shared field schemas (`requiredString`, `email`).
 
 **`firestore.rules`** — only the user, with a verified email, reads and writes `users/{uid}/**`. Since the rule reads the `email_verified` claim from the ID token, refresh the token (`getIdToken(true)`) whenever the email is verified during the session — `reload()` is not enough.
 
-**`src/models/`** — domain models. Each model validates its own input (`schema.parse(input)`) and defines the business operations (including the recurrence rules) by calling `database` with the collection path. The functions are `const` arrow functions, not marked `async`: they return the `database` `Promise` directly. The `<domain>Model` object that lists them goes at the end of the file.
+**`src/models/`** — domain models. Each model validates its own input (`schema.parse(input)`) and defines the business operations (including the recurrence rules) by calling `database` with the collection path. The functions are `const` arrow functions. One that only calls `database` is not marked `async` and returns its `Promise` directly; one that chains several steps is `async` and uses `await`, since ESLint forbids `.then()` chains (`unicorn/prefer-await`). The `<domain>Model` object that lists them goes at the end of the file.
 
 ```typescript
 // models/finance/model.ts
@@ -166,16 +166,16 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 ### Forms
 
-- Schemas in Zod 4, with pt-BR messages (`z.config(z.locales.ptBR())` as the fallback in `src/schemas/zod.ts`). When the schema mirrors an entity, use `satisfies z.ZodType<TCreateData<T>>`. After #9, each domain schema lives in `models/<domain>/schema.ts`.
-- VeeValidate 4 takes the schema through our own `toTypedSchema` adapter (`src/schemas/typed-schema.ts`), since `@vee-validate/zod` 4.x only supports Zod 3. Drop the adapter once VeeValidate 5, which accepts Standard Schema directly, is stable.
+- Schemas in Zod 4, with pt-BR messages (`z.config(z.locales.ptBR())` as the fallback in `src/infra/zod.ts`). Each domain schema lives in `models/<domain>/schema.ts`: the form schema (`financeFormSchema`), with the values as the form holds them, and the model's input schema (`financeInputSchema`), which uses `satisfies z.ZodType<TFinanceInput>` to stay in sync with the input type.
+- VeeValidate 4 takes the schema through our own `toTypedSchema` adapter (`src/utils/typed-schema.ts`), since `@vee-validate/zod` 4.x only supports Zod 3. Drop the adapter once VeeValidate 5, which accepts Standard Schema directly, is stable.
 - Enum options shown in a select come from a single constant list, and the stored value is the option's value, never its pt-BR label (#10).
 
 ### Code style
 
-- `./` imports are only for the same folder or a direct subfolder; use `@/` for everything else. ESLint forbids `../` (#9).
-- No barrels: don't create an `index.ts` that only re-exports. Import each module from its own file (`@/models/finance/types`, `@/stores/finance-store`, `@/components/ui/confirm-dialog.vue`). Barrels cause circular imports and make Vite and Vitest load every module (#9 removes the current ones).
+- `./` imports are only for the same folder or a direct subfolder; use `@/` for everything else. ESLint forbids `../`.
+- No barrels: don't create an `index.ts` that only re-exports. Import each module from its own file (`@/models/finance/types`, `@/stores/finance-store`, `@/components/ui/confirm-dialog.vue`). Barrels cause circular imports and make Vite and Vitest load every module.
 - Always use arrow functions in `.ts` files and `<script setup>`.
-- Type aliases start with `T` (`TFinance`, `TSchema`). There is no `interfaces/` folder (#9).
+- Type aliases start with `T` (`TFinance`, `TSchema`). There is no `interfaces/` folder.
 - Collection path constants in models use `SCREAMING_SNAKE_CASE` (`const PATH = 'finances'`).
 - Explicit return types on functions in `src/**/*.ts`, except tests, composables and stores.
 

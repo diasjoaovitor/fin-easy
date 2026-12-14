@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 
-import { registerPlugins } from '@/plugins'
+import { registerPlugins } from '@/plugins/index'
 
 import App from './app.vue'
 

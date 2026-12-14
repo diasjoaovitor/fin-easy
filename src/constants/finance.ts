@@ -1,8 +1,8 @@
-import type { TFinanceModel } from '@/models'
-import type { TCreateData } from '@/types'
-import { getCurrentDate } from '@/utils'
+import type { TFinance } from '@/models/finance/types'
+import type { TCreateData } from '@/types/generics'
+import { getCurrentDate } from '@/utils/datetime'
 
-export type TDefaultFinance = Omit<TCreateData<TFinanceModel>, 'financeRef'>
+export type TDefaultFinance = Omit<TCreateData<TFinance>, 'financeRef'>
 
 export const defaultFinance: TDefaultFinance = {
   type: '-',

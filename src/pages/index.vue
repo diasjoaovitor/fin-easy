@@ -6,11 +6,13 @@ import FinanceForm from '@/components/finance-form.vue'
 import FinanceList from '@/components/finance-list.vue'
 import Period from '@/components/period.vue'
 import WalletItem from '@/components/wallet-item.vue'
-import { defaultFinance, months, type TDefaultFinance } from '@/constants'
-import type { TFinanceModel } from '@/models'
-import { useAppStore } from '@/stores'
-import type { TFormMode, TWalletData } from '@/types'
-import { getCurrentMonth, getCurrentYear, getPeriod, getWallet } from '@/utils'
+import { defaultFinance, type TDefaultFinance } from '@/constants/finance'
+import { months } from '@/constants/months'
+import type { TFinance, TWalletData } from '@/models/finance/types'
+import { getWallet } from '@/models/finance/utils'
+import { useAppStore } from '@/stores/app'
+import type { TFormMode } from '@/types/component-props'
+import { getCurrentMonth, getCurrentYear, getPeriod } from '@/utils/datetime'
 
 const appStore = useAppStore()
 
@@ -24,8 +26,8 @@ const years = ref([currentYear - 1, currentYear, currentYear + 1])
 const formOverlay = ref(false)
 const mode = ref<TFormMode>('create')
 
-const finances = ref<TFinanceModel[]>([])
-const finance = ref<TFinanceModel | TDefaultFinance>(defaultFinance)
+const finances = ref<TFinance[]>([])
+const finance = ref<TFinance | TDefaultFinance>(defaultFinance)
 const wallet = ref<TWalletData>({
   balance: 0,
   incomes: 0,
@@ -84,7 +86,7 @@ const updateFormOverlay = (value: boolean) => {
   mode.value = 'create'
 }
 
-const selectFinance = (value: TFinanceModel) => {
+const selectFinance = (value: TFinance) => {
   finance.value = value
   mode.value = 'update'
   formOverlay.value = true

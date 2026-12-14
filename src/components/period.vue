@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { months } from '@/constants'
+import { months } from '@/constants/months'
 
 defineProps<{
   year: number

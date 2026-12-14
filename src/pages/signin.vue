@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import AuthFormLayout from '@/components/auth-form-layout.vue'
-import { signInFields } from '@/constants'
-import { signInSchema } from '@/schemas'
-import { useAppStore } from '@/stores'
+import { signInFields } from '@/constants/sign-in-fields'
+import { signInSchema } from '@/models/auth/schema'
+import { useAppStore } from '@/stores/app'
 
 const store = useAppStore()
 </script>

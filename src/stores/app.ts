@@ -1,20 +1,33 @@
 import dayjs from 'dayjs'
-import { type AuthError, type User } from 'firebase/auth'
+import type { User } from 'firebase/auth'
 import { defineStore } from 'pinia'
 
-import type { TFinanceModel } from '@/models'
-import { AuthService, FinanceService } from '@/services'
-import type { TAlertProps, TCreateData } from '@/types'
-import { getAuthErrorMessage, getCurrentPeriod, getCurrentYear } from '@/utils'
-import { getYearRange } from '@/utils/datetime'
-
-const authService = new AuthService()
-const financeService = new FinanceService()
+import { toAppError } from '@/infra/errors'
+import { authModel } from '@/models/auth/model'
+import type {
+  TResetPasswordInput,
+  TSignInInput,
+  TSignUpInput
+} from '@/models/auth/types'
+import { financeModel } from '@/models/finance/model'
+import type { TFinance, TFinanceInput } from '@/models/finance/types'
+import { addYears } from '@/models/finance/utils'
+import type { TAlertProps } from '@/types/component-props'
+import { getCurrentPeriod, getCurrentYear } from '@/utils/datetime'
 
 const CLOSED_ALERT: TAlertProps = { open: false, type: 'success', title: '' }
 
-const addYear = (years: number[], date: string): number[] =>
-  getYearRange([...years, dayjs(date).year()])
+const getErrorAlert = (title: string): TAlertProps => ({
+  open: true,
+  title,
+  type: 'error'
+})
+
+const getSuccessAlert = (title: string): TAlertProps => ({
+  open: true,
+  title,
+  type: 'success'
+})
 
 const handler = async (
   callback: () => Promise<void>,
@@ -23,11 +36,7 @@ const handler = async (
     alert
   }: {
     context: { isLoading: boolean; alert?: TAlertProps }
-    alert: {
-      success?: TAlertProps
-      error: TAlertProps
-      typeError?: 'auth'
-    }
+    alert: { success?: TAlertProps; error: TAlertProps }
   }
 ) => {
   try {
@@ -36,12 +45,8 @@ const handler = async (
     context.alert = alert.success
   } catch (error) {
     console.error(error)
-    if (alert.typeError === 'auth') {
-      context.alert = {
-        ...alert.error,
-        text: getAuthErrorMessage(error as AuthError)
-      }
-    } else context.alert = alert.error
+    const { message, action } = toAppError(error)
+    context.alert = { ...alert.error, text: `${message}. ${action}` }
   } finally {
     context.isLoading = false
   }
@@ -51,104 +56,47 @@ export const useAppStore = defineStore('app', {
   state: () => ({
     period: getCurrentPeriod(),
     years: [getCurrentYear()],
-    finances: [] as TFinanceModel[],
+    finances: [] as TFinance[],
     isLoading: true,
     alert: { ...CLOSED_ALERT }
   }),
   actions: {
-    async signUp({ email, password }: { email: string; password: string }) {
-      await handler(
-        async () => {
-          await authService.signUp(email, password)
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao fazer sign up',
-              type: 'error'
-            },
-            typeError: 'auth'
-          }
-        }
-      )
+    async signUp(input: TSignUpInput) {
+      await handler(() => authModel.signUp(input), {
+        context: this,
+        alert: { error: getErrorAlert('Erro ao criar a conta') }
+      })
     },
-    async signIn({ email, password }: { email: string; password: string }) {
-      await handler(
-        async () => {
-          await authService.signIn(email, password)
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao fazer sign in',
-              type: 'error'
-            },
-            typeError: 'auth'
-          }
-        }
-      )
+    async signIn(input: TSignInInput) {
+      await handler(() => authModel.signIn(input), {
+        context: this,
+        alert: { error: getErrorAlert('Erro ao entrar') }
+      })
     },
     async signOut() {
-      await handler(
-        async () => {
-          await authService.signOut()
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao fazer sign out',
-              type: 'error'
-            },
-            typeError: 'auth'
-          }
-        }
-      )
+      await handler(() => authModel.signOut(), {
+        context: this,
+        alert: { error: getErrorAlert('Erro ao sair') }
+      })
     },
-    async resetPassword({ email }: { email: string }) {
-      await handler(
-        async () => {
-          await authService.resetPassword(email)
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao recuperar a senha',
-              type: 'error'
-            },
-            typeError: 'auth'
-          }
-        }
-      )
+    async resetPassword(input: TResetPasswordInput) {
+      await handler(() => authModel.resetPassword(input), {
+        context: this,
+        alert: { error: getErrorAlert('Erro ao recuperar a senha') }
+      })
     },
     async resendEmailVerification(user: User) {
-      await handler(
-        async () => {
-          await authService.resendEmailVerification(user)
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao reenviar o email de verificação',
-              type: 'error'
-            }
-          }
+      await handler(() => authModel.resendEmailVerification(user), {
+        context: this,
+        alert: {
+          error: getErrorAlert('Erro ao reenviar o email de verificação')
         }
-      )
+      })
     },
     // Runs in the background whenever the tab becomes visible: no loader, and no alert on failure
     refreshEmailVerification: async (user: User): Promise<boolean> => {
       try {
-        return await authService.refreshEmailVerification(user)
+        return await authModel.refreshEmailVerification(user)
       } catch (error) {
         console.error(error)
         return false
@@ -157,191 +105,72 @@ export const useAppStore = defineStore('app', {
     async fetchYears() {
       await handler(
         async () => {
-          this.years = await financeService.findYears()
+          this.years = await financeModel.findYears()
         },
         {
           context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao buscar os anos',
-              type: 'error'
-            }
-          }
+          alert: { error: getErrorAlert('Erro ao buscar os anos') }
         }
       )
     },
     async fetchFinances(period: string) {
       await handler(
         async () => {
-          this.finances = await financeService.findByPeriod(period)
+          this.finances = await financeModel.findByPeriod(period)
+        },
+        {
+          context: this,
+          alert: { error: getErrorAlert('Erro ao buscar as finanças') }
+        }
+      )
+    },
+    async goToFinancePeriod(finances: TFinance[], date: string) {
+      this.years = addYears(this.years, finances)
+      const period = dayjs(date).format('YYYY-MM')
+      await this.fetchFinances(period)
+      this.period = period
+    },
+    async createFinance(input: TFinanceInput) {
+      await handler(
+        async () => {
+          const finances = await financeModel.create(input)
+          await this.goToFinancePeriod(finances, finances[0].date)
         },
         {
           context: this,
           alert: {
-            error: {
-              open: true,
-              title: 'Erro ao buscar as finanças',
-              type: 'error'
-            }
+            error: getErrorAlert('Erro ao criar a finança'),
+            success: getSuccessAlert('Finança criada com sucesso!')
           }
         }
       )
     },
-    async createFinance(data: TCreateData<TFinanceModel>) {
+    async updateFinance(finance: TFinance) {
       await handler(
         async () => {
-          await financeService.create(data)
-          this.years = addYear(this.years, data.date)
-          const p = dayjs(data.date).format('YYYY-MM')
-          await this.fetchFinances(p)
-          this.period = p
+          const finances = await financeModel.update(finance)
+          await this.goToFinancePeriod(finances, finance.date)
         },
         {
           context: this,
           alert: {
-            error: {
-              open: true,
-              title: 'Erro ao criar as finança',
-              type: 'error'
-            },
-            success: {
-              open: true,
-              title: 'Finança criada com sucesso!',
-              type: 'success'
-            }
+            error: getErrorAlert('Erro ao editar a finança'),
+            success: getSuccessAlert('Finança editada com sucesso!')
           }
         }
       )
     },
-    async createRecurringFinance(data: TCreateData<TFinanceModel>[]) {
+    async deleteFinance(finance: TFinance) {
       await handler(
         async () => {
-          await financeService.createRecurring(data)
-          this.years = addYear(this.years, data.at(-1)!.date)
-          const p = dayjs(data[0].date).format('YYYY-MM')
-          await this.fetchFinances(p)
-          this.period = p
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao criar a finança recorrente',
-              type: 'error'
-            },
-            success: {
-              open: true,
-              title: 'Finança recorrente criada com sucesso!',
-              type: 'success'
-            }
-          }
-        }
-      )
-    },
-    async updateFinance(data: TFinanceModel) {
-      await handler(
-        async () => {
-          await financeService.update(data)
-          this.years = addYear(this.years, data.date)
-          const p = dayjs(data.date).format('YYYY-MM')
-          await this.fetchFinances(p)
-          this.period = p
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao editar a finança',
-              type: 'error'
-            },
-            success: {
-              open: true,
-              title: 'Finança editada com sucesso!',
-              type: 'success'
-            }
-          }
-        }
-      )
-    },
-    async updateRecurringFinance(data: TFinanceModel) {
-      await handler(
-        async () => {
-          const { financeRef, category, description, value, type } = data
-          const finances = await financeService.findRecurring(financeRef)
-          const updatedFinances = finances.map((finance) => ({
-            ...finance,
-            category,
-            description,
-            value,
-            type
-          }))
-          await financeService.updateRecurring(updatedFinances)
+          await financeModel.delete(finance)
           await this.fetchFinances(this.period)
         },
         {
           context: this,
           alert: {
-            error: {
-              open: true,
-              title: 'Erro ao editar a finança',
-              type: 'error'
-            },
-            success: {
-              open: true,
-              title: 'Finança editada com sucesso!',
-              type: 'success'
-            }
-          }
-        }
-      )
-    },
-    async deleteFinance(id: string) {
-      await handler(
-        async () => {
-          await financeService.delete(id)
-          await this.fetchFinances(this.period)
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao excluir a finança',
-              type: 'error'
-            },
-            success: {
-              open: true,
-              title: 'Finança excluída com sucesso!',
-              type: 'success'
-            }
-          }
-        }
-      )
-    },
-    async deleteRecurringFinance(financeRef: string) {
-      await handler(
-        async () => {
-          const finances = await financeService.findRecurring(financeRef)
-          const ids = finances.map(({ id }) => id)
-          await financeService.deleteRecurring(ids)
-          await this.fetchFinances(this.period)
-        },
-        {
-          context: this,
-          alert: {
-            error: {
-              open: true,
-              title: 'Erro ao excluir a finança recorrente',
-              type: 'error'
-            },
-            success: {
-              open: true,
-              title: 'Finança recorrente excluída com sucesso!',
-              type: 'success'
-            }
+            error: getErrorAlert('Erro ao excluir a finança'),
+            success: getSuccessAlert('Finança excluída com sucesso!')
           }
         }
       )

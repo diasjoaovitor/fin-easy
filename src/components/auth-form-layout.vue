@@ -6,8 +6,8 @@
 import { type GenericObject, useField, useForm } from 'vee-validate'
 import type { z } from 'zod'
 
-import { toTypedSchema } from '@/schemas'
-import type { TAuthFormField } from '@/types'
+import type { TAuthFormField } from '@/types/component-props'
+import { toTypedSchema } from '@/utils/typed-schema'
 
 const props = defineProps<{
   title: string

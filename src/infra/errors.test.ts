@@ -1,0 +1,50 @@
+import { FirebaseError } from 'firebase/app'
+import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
+
+import { AppError, toAppError } from './errors'
+
+const createFirebaseError = (code: string): FirebaseError =>
+  new FirebaseError(code, 'Firebase error')
+
+describe('toAppError', () => {
+  it.each([
+    ['auth/email-already-in-use', 'Email já em uso'],
+    ['auth/invalid-credential', 'Email ou senha incorretos'],
+    ['auth/wrong-password', 'Email ou senha incorretos'],
+    ['auth/user-not-found', 'Email ou senha incorretos'],
+    ['auth/invalid-email', 'Email inválido'],
+    ['auth/too-many-requests', 'Muitas tentativas seguidas'],
+    ['auth/network-request-failed', 'Não foi possível conectar ao servidor'],
+    ['unavailable', 'Não foi possível conectar ao servidor'],
+    ['permission-denied', 'Acesso negado']
+  ])('maps the Firebase code %s to its message', (code, message) => {
+    const error = toAppError(createFirebaseError(code))
+
+    expect(error).toBeInstanceOf(AppError)
+    expect(error.message).toBe(message)
+    expect(error.action).not.toBe('')
+  })
+
+  it('maps an unknown Firebase code to a generic error', () => {
+    expect(toAppError(createFirebaseError('auth/internal-error')).message).toBe(
+      'Erro inesperado'
+    )
+  })
+
+  it('uses the first validation issue as the message', () => {
+    const result = z.object({ value: z.number('Valor inválido') }).safeParse({})
+
+    expect(toAppError(result.error).message).toBe('Valor inválido')
+  })
+
+  it('returns an AppError unchanged', () => {
+    const error = new AppError({ message: 'Erro', action: 'Ação' })
+
+    expect(toAppError(error)).toBe(error)
+  })
+
+  it('maps any other error to a generic error', () => {
+    expect(toAppError(new Error('boom')).message).toBe('Erro inesperado')
+  })
+})

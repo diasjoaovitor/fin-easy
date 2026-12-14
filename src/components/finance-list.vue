@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 
-import { expenseCategories, incomeCategories } from '@/constants'
-import type { TFinanceModel } from '@/models'
-import { formatCurrency } from '@/utils'
+import { expenseCategories, incomeCategories } from '@/constants/categories'
+import type { TFinance } from '@/models/finance/types'
+import { formatCurrency } from '@/utils/formatters'
 
-defineProps<{ items: TFinanceModel[] }>()
+defineProps<{ items: TFinance[] }>()
 
-const emit = defineEmits<{ 'select:finance': [finance: TFinanceModel] }>()
+const emit = defineEmits<{ 'select:finance': [finance: TFinance] }>()
 </script>
 
 <template>

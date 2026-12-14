@@ -1,4 +1,4 @@
-import { type TFrequencyType } from '@/models'
+import type { TFrequencyType } from '@/models/finance/types'
 
 export const RECURRING_LABELS = [
   'Não repetir',
