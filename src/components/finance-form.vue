@@ -2,29 +2,26 @@
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
 
+import { expenseCategories, incomeCategories } from '@/constants/categories'
+import type { TDefaultFinance } from '@/constants/finance'
+import { recurringOptions } from '@/constants/recurring-options'
 import {
-  expenseCategories,
-  incomeCategories,
-  recurringOptions,
-  type TDefaultFinance
-} from '@/constants'
-import type { TFinanceModel, TFinanceType } from '@/models'
-import { financeSchema, type TFinanceFormData, toTypedSchema } from '@/schemas'
-import { useAppStore } from '@/stores'
-import type { TCreateData, TFormMode } from '@/types'
-import {
-  formatCurrencyMask,
-  formatCurrencyToNumber,
-  getButtonColor,
-  transformToRecurringFinance
-} from '@/utils'
+  financeFormSchema,
+  type TFinanceFormData
+} from '@/models/finance/schema'
+import type { TFinance, TFinanceType } from '@/models/finance/types'
+import { useAppStore } from '@/stores/app'
+import type { TFormMode } from '@/types/component-props'
+import { formatCurrencyMask, formatCurrencyToNumber } from '@/utils/formatters'
+import { getButtonColor } from '@/utils/getters'
+import { toTypedSchema } from '@/utils/typed-schema'
 
 import Dialog from './dialog.vue'
 
 const appStore = useAppStore()
 
 const props = defineProps<{
-  finance: TFinanceModel | TDefaultFinance
+  finance: TFinance | TDefaultFinance
   mode: TFormMode
   overlay: boolean
 }>()
@@ -46,7 +43,7 @@ const initialValues = computed<TFinanceFormData>(() => ({
 }))
 
 const { handleReset, handleSubmit, resetForm } = useForm({
-  validationSchema: toTypedSchema(financeSchema),
+  validationSchema: toTypedSchema(financeFormSchema),
   initialValues: initialValues.value
 })
 
@@ -127,57 +124,28 @@ const setCursorToEnd = (event: FocusEvent) => {
 }
 
 const handleDelete = async () => {
-  const { frequency, id, financeRef } = props.finance as TFinanceModel
-  await (frequency === null
-    ? appStore.deleteFinance(id)
-    : appStore.deleteRecurringFinance(financeRef))
+  await appStore.deleteFinance(props.finance as TFinance)
   dialog.value = false
   overlay.value = false
 }
 
 const submit = handleSubmit(async (values) => {
   const value = formatCurrencyToNumber(values.value) / 100
-  const financeRef = crypto.randomUUID()
 
-  if (props.mode === 'create') {
-    const data: TCreateData<TFinanceModel> = {
-      ...props.finance,
-      ...values,
-      value,
-      financeRef,
-      frequency: null
-    }
-
-    if (values.frequency === 'Não repetir') {
-      await appStore.createFinance(data)
-    } else {
-      const recurringData = transformToRecurringFinance({
-        ...data,
+  await (props.mode === 'create'
+    ? appStore.createFinance({
+        ...values,
+        value,
         frequency: recurringOptions.find(
           (option) => option.label === values.frequency
         )!.value
       })
-      await appStore.createRecurringFinance(recurringData)
-    }
-  } else {
-    if (values.frequency === 'Não repetir') {
-      const data: TFinanceModel = {
-        ...(props.finance as TFinanceModel),
-        ...values,
-        value,
-        frequency: null
-      }
-      await appStore.updateFinance(data)
-    } else {
-      const data: TFinanceModel = {
-        ...(props.finance as TFinanceModel),
+    : appStore.updateFinance({
+        ...(props.finance as TFinance),
         ...values,
         value,
         frequency: props.finance.frequency
-      }
-      await appStore.updateRecurringFinance(data)
-    }
-  }
+      }))
   overlay.value = false
 })
 </script>

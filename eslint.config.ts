@@ -18,6 +18,101 @@ const toCodeFiles = <T extends object>(configs: T | T[]): T[] =>
     ...config
   }))
 
+const PARENT_IMPORT = {
+  regex: String.raw`^\.\./`,
+  message: "Import from '@/' instead of '../'."
+}
+
+const FIRESTORE_IMPORT = {
+  group: ['firebase/firestore'],
+  allowTypeImports: true,
+  message: 'Only src/infra/database.ts talks to Firestore.'
+}
+
+const INITIALIZE_APP_IMPORT = {
+  group: ['firebase/app'],
+  importNames: ['initializeApp'],
+  message: 'Only src/infra/firebase-config.ts initializes Firebase.'
+}
+
+const MODEL_TYPES_ONLY = [
+  {
+    group: ['@/models/*/types'],
+    allowTypeImports: true,
+    message: "Use `import type` for the models' types here."
+  },
+  {
+    group: ['@/models/**', '!@/models/*/types'],
+    message: 'Only `import type` from `@/models/*/types` here.'
+  }
+]
+
+const ABOVE_STORES = ['pages', 'layouts', 'components', 'composables']
+
+// pages, layouts → components, composables → stores → models → infra, with constants, types and
+// utils as leaves (AGENTS.md, "Layers")
+const restrictImports = (
+  files: string[],
+  {
+    layersAbove = [],
+    modelTypesOnly = false,
+    firebase = [FIRESTORE_IMPORT, INITIALIZE_APP_IMPORT]
+  }: { layersAbove?: string[]; modelTypesOnly?: boolean; firebase?: object[] }
+) => ({
+  files,
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          PARENT_IMPORT,
+          ...firebase,
+          ...(layersAbove.length > 0
+            ? [
+                {
+                  group: layersAbove.map((layer) => `@/${layer}/**`),
+                  message: 'Import only from the layers below this one.'
+                }
+              ]
+            : []),
+          ...(modelTypesOnly ? MODEL_TYPES_ONLY : [])
+        ]
+      }
+    ]
+  }
+})
+
+const INFRA_LAYER = {
+  layersAbove: [...ABOVE_STORES, 'stores'],
+  modelTypesOnly: true
+}
+
+const layerConfigs = [
+  restrictImports(['src/**/*.{ts,vue}'], {}),
+  restrictImports(['src/{components,composables}/**/*.{ts,vue}'], {
+    layersAbove: ['pages', 'layouts']
+  }),
+  restrictImports(['src/stores/**/*.ts'], { layersAbove: ABOVE_STORES }),
+  restrictImports(['src/models/**/*.ts'], {
+    layersAbove: [...ABOVE_STORES, 'stores']
+  }),
+  restrictImports(['src/infra/**/*.ts'], INFRA_LAYER),
+  restrictImports(['src/infra/database.ts'], {
+    ...INFRA_LAYER,
+    firebase: [INITIALIZE_APP_IMPORT]
+  }),
+  restrictImports(['src/infra/firebase-config.ts'], {
+    ...INFRA_LAYER,
+    firebase: []
+  }),
+  restrictImports(['src/{constants,types,utils}/**/*.ts'], {
+    layersAbove: [...ABOVE_STORES, 'stores', 'infra'],
+    modelTypesOnly: true
+  }),
+  // Tests are outside the layer rule
+  restrictImports(['src/**/*.test.ts', 'src/tests/**'], { firebase: [] })
+]
+
 const codeConfigs = await withVueTs(
   { ...js.configs.recommended, files: CODE_FILES },
   toCodeFiles(pluginVue.configs['flat/recommended']),
@@ -108,6 +203,7 @@ const codeConfigs = await withVueTs(
       '@typescript-eslint/explicit-function-return-type': 'error'
     }
   },
+  ...layerConfigs,
   prettier
 )
 

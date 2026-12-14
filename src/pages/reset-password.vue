@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import AuthFormLayout from '@/components/auth-form-layout.vue'
-import { resetPasswordFields } from '@/constants'
-import { resetPasswordSchema } from '@/schemas'
-import { useAppStore } from '@/stores'
+import { resetPasswordFields } from '@/constants/reset-password-fields'
+import { resetPasswordSchema } from '@/models/auth/schema'
+import { useAppStore } from '@/stores/app'
 
 const store = useAppStore()
 </script>

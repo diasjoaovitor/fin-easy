@@ -1,4 +1,4 @@
-import type { TAuthFormField } from '@/types'
+import type { TAuthFormField } from '@/types/component-props'
 
 export const resetPasswordFields = [
   {

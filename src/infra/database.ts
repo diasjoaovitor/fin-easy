@@ -13,10 +13,13 @@ import {
   writeBatch
 } from 'firebase/firestore'
 
-import type { TCreateData, TUpdateData } from '@/types/service'
+import type { TCreateData, TUpdateData } from '@/types/generics'
 import { chunk } from '@/utils/array'
 
 import { firestore } from './firebase-config'
+
+// The models build their queries with these, since only this file imports the Firestore SDK
+export { limit, orderBy, where } from 'firebase/firestore'
 
 // Firestore rejects a batch with more than 500 writes
 const BATCH_CHUNK_SIZE = 500

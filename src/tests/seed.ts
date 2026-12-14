@@ -5,14 +5,10 @@ import { deleteApp, getApps } from 'firebase/app'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
 
 import { auth } from '@/infra/firebase-config'
-import type { TFinanceModel } from '@/models'
-import { FinanceService } from '@/services'
-import type { TCreateData } from '@/types'
-import { transformToRecurringFinance } from '@/utils/recurring-finance'
+import { financeModel } from '@/models/finance/model'
+import type { TFinanceInput } from '@/models/finance/types'
 
 type TCredentials = { email: string; password: string }
-
-const financeService = new FinanceService()
 
 const createVerifiedUser = async (): Promise<TCredentials> => {
   const credentials = {
@@ -41,29 +37,12 @@ const createVerifiedUser = async (): Promise<TCredentials> => {
 }
 
 const createFinance = (
-  finance: Pick<
-    TCreateData<TFinanceModel>,
-    'type' | 'value' | 'category' | 'description' | 'date'
-  >
-): TCreateData<TFinanceModel> => ({
-  ...finance,
-  financeRef: randomUUID(),
-  frequency: null,
-  numberOfRepeats: 1,
-  numberOfRepeat: 1
-})
+  finance: Omit<TFinanceInput, 'frequency' | 'numberOfRepeats'>
+): TFinanceInput => ({ ...finance, frequency: null, numberOfRepeats: 1 })
 
-const createRecurringFinances = (
-  finance: Pick<
-    TCreateData<TFinanceModel>,
-    'type' | 'value' | 'category' | 'description' | 'date' | 'numberOfRepeats'
-  >
-): TCreateData<TFinanceModel>[] =>
-  transformToRecurringFinance({
-    ...createFinance(finance),
-    frequency: 'MONTHLY',
-    numberOfRepeats: finance.numberOfRepeats
-  })
+const createRecurringFinance = (
+  finance: Omit<TFinanceInput, 'frequency'>
+): TFinanceInput => ({ ...finance, frequency: 'MONTHLY' })
 
 const formatDate = (date: dayjs.Dayjs): string => date.format('YYYY-MM-DD')
 
@@ -71,7 +50,7 @@ const populateDatabase = async (): Promise<void> => {
   const today = dayjs()
   const startOfYear = today.startOf('year')
 
-  const salaries = createRecurringFinances({
+  const salaries = createRecurringFinance({
     type: '+',
     value: 5000,
     category: 'Salário',
@@ -79,7 +58,7 @@ const populateDatabase = async (): Promise<void> => {
     date: formatDate(startOfYear.add(4, 'day')),
     numberOfRepeats: 12
   })
-  const internetBills = createRecurringFinances({
+  const internetBills = createRecurringFinance({
     type: '-',
     value: 119.9,
     category: 'Serviços e Assinaturas',
@@ -118,11 +97,11 @@ const populateDatabase = async (): Promise<void> => {
     })
   ]
 
-  await Promise.all([
-    financeService.createRecurring(salaries),
-    financeService.createRecurring(internetBills),
-    ...finances.map((finance) => financeService.create(finance))
-  ])
+  await Promise.all(
+    [salaries, internetBills, ...finances].map((finance) =>
+      financeModel.create(finance)
+    )
+  )
 }
 
 export const seed = async (): Promise<TCredentials> => {

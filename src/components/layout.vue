@@ -2,9 +2,9 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { navItems } from '@/constants'
+import { navItems } from '@/constants/nav-items'
 import { auth } from '@/infra/firebase-config'
-import { useAppStore } from '@/stores'
+import { useAppStore } from '@/stores/app'
 
 import Alert from './alert.vue'
 import Loader from './loader.vue'

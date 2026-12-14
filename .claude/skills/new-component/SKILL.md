@@ -23,7 +23,7 @@ Until #9 and #10 are merged, components still live flat in `src/components/`. Pu
    - Vuetify components (auto-imported) and utility classes before custom CSS; Vue APIs and our own components imported explicitly;
    - semantics: `v-btn` with `to`/`href` for navigation, never `<div @click>`; `aria-label` on icon-only buttons; a `label` on every input; a title on dialogs;
    - UI copy in Portuguese (pt-BR);
-   - forms validated with a Zod schema through `toTypedSchema` (`src/schemas/typed-schema.ts`);
+   - forms validated with a Zod schema through `toTypedSchema` (`src/utils/typed-schema.ts`);
    - non-trivial logic in a pure function (in `models/<domain>/utils.ts` or a composable `use-<name>.ts`), not in the template.
 3. Run the checks (`pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check` and `pnpm spell:check`). If the component has logic of its own (a calculation, filter or mapping), test that pure function in a `*.test.ts` next to it; UI flows belong in Playwright.
 4. Run the `ui-reviewer` subagent on the change.

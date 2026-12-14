@@ -1,4 +1,9 @@
-import { email, requiredString, z } from './zod'
+import { email, requiredString, z } from '@/infra/zod'
+
+export const signInSchema = z.object({
+  email,
+  password: requiredString('Senha é obrigatória')
+})
 
 export const signUpSchema = z
   .object({
@@ -13,3 +18,5 @@ export const signUpSchema = z
     error: 'Senhas não conferem',
     path: ['confirmPassword']
   })
+
+export const resetPasswordSchema = z.object({ email })

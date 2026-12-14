@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 
-import { formatCurrency } from '@/utils'
+import { formatCurrency } from '@/utils/formatters'
 
 const { color } = defineProps<{
   label: string

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { financeSchema } from './finance'
+import { financeFormSchema } from './schema'
 
 const input = {
   type: '-',
@@ -13,13 +13,13 @@ const input = {
 }
 
 const getIssueMessages = (data: unknown): string[] => {
-  const result = financeSchema.safeParse(data)
+  const result = financeFormSchema.safeParse(data)
   return result.success ? [] : result.error.issues.map(({ message }) => message)
 }
 
-describe('financeSchema', () => {
+describe('financeFormSchema', () => {
   it('accepts a valid finance', () => {
-    expect(financeSchema.safeParse(input).success).toBe(true)
+    expect(financeFormSchema.safeParse(input).success).toBe(true)
   })
 
   it('rejects a value of zero', () => {

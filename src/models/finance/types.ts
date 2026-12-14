@@ -4,7 +4,7 @@ export type TFinanceType = '+' | '-'
 
 export type TFrequencyType = 'YEARLY' | 'WEEKLY' | 'MONTHLY' | null
 
-export type TFinanceModel = {
+export type TFinance = {
   id: string
   type: TFinanceType
   value: number
@@ -17,4 +17,21 @@ export type TFinanceModel = {
   numberOfRepeat: number
   createdAt: Timestamp
   updatedAt: Timestamp
+}
+
+export type TFinanceInput = Pick<
+  TFinance,
+  | 'type'
+  | 'value'
+  | 'description'
+  | 'category'
+  | 'date'
+  | 'frequency'
+  | 'numberOfRepeats'
+>
+
+export type TWalletData = {
+  balance: number
+  expenses: number
+  incomes: number
 }

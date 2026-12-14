@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { signUpSchema } from './sign-up'
+import { signUpSchema } from './schema'
 
 const input = {
   email: 'user@example.com',

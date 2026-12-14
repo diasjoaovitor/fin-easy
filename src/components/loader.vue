@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watchEffect } from 'vue'
 
-import { useAppStore } from '@/stores'
+import { useAppStore } from '@/stores/app'
 
 const appStore = useAppStore()
 

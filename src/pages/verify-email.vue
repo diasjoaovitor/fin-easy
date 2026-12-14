@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { auth } from '@/infra/firebase-config'
-import { useAppStore } from '@/stores'
+import { useAppStore } from '@/stores/app'
 
 const store = useAppStore()
 const router = useRouter()
