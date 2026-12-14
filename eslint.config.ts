@@ -164,26 +164,6 @@ const codeConfigs = await withVueTs(
     }
   },
   {
-    // Options store, rewritten as a setup store in #10
-    files: ['src/stores/app.ts'],
-    rules: {
-      'unicorn/no-this-outside-of-class': 'off'
-    }
-  },
-  {
-    // Renamed to multi-word names in #10
-    files: [
-      'src/components/alert.vue',
-      'src/components/dialog.vue',
-      'src/components/layout.vue',
-      'src/components/loader.vue',
-      'src/components/period.vue'
-    ],
-    rules: {
-      'vue/multi-word-component-names': 'off'
-    }
-  },
-  {
     files: CODE_FILES,
     plugins: { 'simple-import-sort': simpleImportSort },
     rules: {

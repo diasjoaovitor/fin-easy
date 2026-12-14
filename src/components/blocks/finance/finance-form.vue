@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { expenseCategories, incomeCategories } from '@/constants/categories'
 import type { TDefaultFinance } from '@/constants/finance'
@@ -9,42 +9,41 @@ import {
   financeFormSchema,
   type TFinanceFormData
 } from '@/models/finance/schema'
-import type { TFinance, TFinanceType } from '@/models/finance/types'
-import { useAppStore } from '@/stores/app'
+import type {
+  TFinance,
+  TFinanceInput,
+  TFinanceType,
+  TFrequencyType
+} from '@/models/finance/types'
 import type { TFormMode } from '@/types/component-props'
 import { formatCurrencyMask, formatCurrencyToNumber } from '@/utils/formatters'
-import { getButtonColor } from '@/utils/getters'
 import { toTypedSchema } from '@/utils/typed-schema'
 
-import Dialog from './dialog.vue'
-
-const appStore = useAppStore()
-
-const props = defineProps<{
+const { finance, mode } = defineProps<{
   finance: TFinance | TDefaultFinance
   mode: TFormMode
-  overlay: boolean
 }>()
 
-const overlay = ref(props.overlay)
+const isOpen = defineModel<boolean>('isOpen', { required: true })
 
-const dialog = ref(false)
+const emit = defineEmits<{
+  submit: [input: TFinanceInput]
+  delete: []
+}>()
 
-const initialValues = computed<TFinanceFormData>(() => ({
-  category: props.finance.category,
-  date: props.finance.date,
-  description: props.finance.description,
-  type: props.finance.type,
-  value: formatCurrencyMask(props.finance.value * 100),
-  frequency: recurringOptions.find(
-    (option) => option.value === props.finance.frequency
-  )!.label,
-  numberOfRepeats: props.finance.numberOfRepeats
-}))
+const getInitialValues = (): TFinanceFormData => ({
+  category: finance.category,
+  date: finance.date,
+  description: finance.description,
+  type: finance.type,
+  value: formatCurrencyMask(Math.round(finance.value * 100)),
+  frequency: finance.frequency,
+  numberOfRepeats: finance.numberOfRepeats
+})
 
-const { handleReset, handleSubmit, resetForm } = useForm({
+const { handleSubmit, resetForm } = useForm({
   validationSchema: toTypedSchema(financeFormSchema),
-  initialValues: initialValues.value
+  initialValues: getInitialValues()
 })
 
 const typeField = useField<TFinanceType>('type')
@@ -52,10 +51,10 @@ const categoryField = useField<string>('category')
 const descriptionField = useField<string>('description')
 const valueField = useField<string>('value')
 const dateField = useField<string>('date')
-const frequencyField = useField<TFinanceFormData['frequency']>('frequency')
+const frequencyField = useField<TFrequencyType>('frequency')
 const numberOfRepeatsField = useField<number>('numberOfRepeats')
 
-const isRecurring = computed(() => frequencyField.value.value !== 'Não repetir')
+const isRecurring = computed(() => frequencyField.value.value !== null)
 
 const categories = computed(() =>
   typeField.value.value === '-' ? expenseCategories : incomeCategories
@@ -64,112 +63,68 @@ const color = computed(() =>
   typeField.value.value === '+' ? 'primary' : 'error'
 )
 
-const emit = defineEmits<{ 'update:overlay': [value: boolean] }>()
-
-watch(
-  () => props.overlay,
-  (newOverlay) => {
-    overlay.value = newOverlay
-  }
-)
-
-watch(overlay, (newOverlay) => {
-  emit('update:overlay', newOverlay)
-  handleReset()
+watch(isOpen, (newIsOpen) => {
+  if (newIsOpen) resetForm({ values: getInitialValues() })
 })
 
-watch(
-  () => typeField.value.value,
-  () => {
-    categoryField.value.value = 'Outros'
-  },
-  { immediate: true }
-)
+// Only on user input: a reset to an existing finance keeps its category and number of repeats
+const handleTypeChange = () => {
+  categoryField.value.value = 'Outros'
+}
 
-watch(
-  () => frequencyField.value.value,
-  () => {
-    if (!isRecurring.value) {
-      numberOfRepeatsField.value.value = 1
-      return
-    }
-
-    if (numberOfRepeatsField.value.value === 1) {
-      numberOfRepeatsField.value.value = 2
-    }
+const handleFrequencyChange = () => {
+  if (!isRecurring.value) {
+    numberOfRepeatsField.value.value = 1
+    return
   }
-)
 
-watch(
-  () => props.finance,
-  () => {
-    resetForm({
-      values: initialValues.value
-    })
-  },
-  { immediate: true }
-)
+  if (numberOfRepeatsField.value.value === 1) {
+    numberOfRepeatsField.value.value = 2
+  }
+}
 
-const handleInput = (event: InputEvent) => {
+const handleValueInput = (event: InputEvent) => {
   const input = event.target as HTMLInputElement
   const value = formatCurrencyToNumber(input.value)
   valueField.value.value = formatCurrencyMask(value)
 }
 
-const setCursorToEnd = (event: FocusEvent) => {
+const handleValueFocus = (event: FocusEvent) => {
   const input = event.target as HTMLInputElement
   setTimeout(() => {
     input.setSelectionRange(input.value.length, input.value.length)
   }, 0)
 }
 
-const handleDelete = async () => {
-  await appStore.deleteFinance(props.finance as TFinance)
-  dialog.value = false
-  overlay.value = false
-}
-
-const submit = handleSubmit(async (values) => {
-  const value = formatCurrencyToNumber(values.value) / 100
-
-  await (props.mode === 'create'
-    ? appStore.createFinance({
-        ...values,
-        value,
-        frequency: recurringOptions.find(
-          (option) => option.label === values.frequency
-        )!.value
-      })
-    : appStore.updateFinance({
-        ...(props.finance as TFinance),
-        ...values,
-        value,
-        frequency: props.finance.frequency
-      }))
-  overlay.value = false
+const onSubmit = handleSubmit((values) => {
+  emit('submit', {
+    ...values,
+    value: formatCurrencyToNumber(values.value) / 100
+  })
 })
 </script>
 
 <template>
   <v-overlay
-    v-model="overlay"
+    v-model="isOpen"
     class="d-flex flex-column align-center justify-center"
   >
     <div class="h-screen d-flex flex-column align-center justify-center pa-2">
-      <v-card class="pa-6 overflow-auto" width="100vw" max-width="400">
+      <v-card class="pa-6 overflow-auto" width="100%" max-width="400">
         <v-card-title class="d-flex justify-space-between align-center pa-0">
           {{ mode === 'create' ? 'Novo lançamento' : 'Editar lançamento' }}
           <v-btn
             icon="mdi-arrow-left"
-            class="relative"
-            @click="overlay = false"
+            aria-label="Fechar"
+            @click="isOpen = false"
           />
         </v-card-title>
-        <v-form novalidate @submit.prevent="submit">
+        <v-form novalidate @submit.prevent="onSubmit">
           <v-radio-group
             v-model="typeField.value.value"
             :error-messages="typeField.errorMessage.value"
             inline
+            @update:model-value="handleTypeChange"
           >
             <v-radio label="Entrada" value="+" color="primary" />
             <v-radio label="Saída" value="-" color="error" />
@@ -227,8 +182,8 @@ const submit = handleSubmit(async (values) => {
             :color="color"
             prefix="R$"
             inputmode="numeric"
-            @input="handleInput"
-            @focus="setCursorToEnd"
+            @input="handleValueInput"
+            @focus="handleValueFocus"
           />
           <v-date-input
             v-model="dateField.value.value"
@@ -238,14 +193,14 @@ const submit = handleSubmit(async (values) => {
             :color="color"
             prepend-icon=""
             prepend-inner-icon="$calendar"
-            :disabled="props.finance.frequency !== null"
+            :disabled="finance.frequency !== null"
           />
           <v-expansion-panels class="mb-4">
             <v-expansion-panel
               :title="
                 mode === 'create'
                   ? 'Adicionar recorrência'
-                  : 'Editar Recorrência'
+                  : 'Editar recorrência'
               "
             >
               <v-expansion-panel-text>
@@ -253,14 +208,19 @@ const submit = handleSubmit(async (values) => {
                   <v-select
                     v-model="frequencyField.value.value"
                     class="w-100"
-                    :items="recurringOptions.map((option) => option.label)"
+                    :items="recurringOptions"
+                    item-title="label"
+                    item-value="value"
                     variant="outlined"
                     label="Frequência"
                     :color="color"
+                    :error-messages="frequencyField.errorMessage.value"
                     :disabled="mode === 'update'"
+                    @update:model-value="handleFrequencyChange"
                   />
                   <v-text-field
                     v-model="numberOfRepeatsField.value.value"
+                    :error-messages="numberOfRepeatsField.errorMessage.value"
                     class="flex-1-1"
                     label="Repetir"
                     variant="outlined"
@@ -276,24 +236,18 @@ const submit = handleSubmit(async (values) => {
           <v-btn
             v-if="mode === 'create'"
             type="submit"
-            :color="getButtonColor(typeField.value.value)"
+            :color="color"
             class="w-100"
           >
             Salvar
           </v-btn>
           <div v-else class="d-flex ga-2">
-            <v-btn
-              type="submit"
-              :color="getButtonColor(typeField.value.value)"
-              class="w-75"
-            >
-              Salvar
-            </v-btn>
+            <v-btn type="submit" :color="color" class="w-75"> Salvar </v-btn>
             <v-btn
               type="button"
               color="warning"
               class="flex-1-1"
-              @click="dialog = true"
+              @click="emit('delete')"
             >
               Excluir
             </v-btn>
@@ -302,11 +256,4 @@ const submit = handleSubmit(async (values) => {
       </v-card>
     </div>
   </v-overlay>
-  <Dialog
-    :dialog="dialog"
-    title="Atenção"
-    text="Deseja realmente excluir este lançamento?"
-    :confirm="handleDelete"
-    @close:dialog="dialog = $event"
-  />
 </template>

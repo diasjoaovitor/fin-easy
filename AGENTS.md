@@ -2,7 +2,7 @@
 
 Guidance for AI agents (Claude Code and others) working in this repository. `CLAUDE.md` only imports this file.
 
-This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#10)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
+This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#11)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
 
 ## Project Conventions
 
@@ -12,7 +12,7 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 
 ### Language
 
-- **Portuguese (pt-BR):** GitHub issues (titles and bodies), the issue template, `README.md` and everything users see: UI copy, alerts, validation and error messages (`message`/`action`) and route segments (`/entrar`, `/cadastro`, `/redefinir-senha`, `/verificar-email`, `/entradas`, `/saidas`), since the URL is part of the UI (#10).
+- **Portuguese (pt-BR):** GitHub issues (titles and bodies), the issue template, `README.md` and everything users see: UI copy, alerts, validation and error messages (`message`/`action`) and route segments (`/entrar`, `/cadastro`, `/redefinir-senha`, `/verificar-email`, `/entradas`, `/saidas`), since the URL is part of the UI.
 - **English:** code (identifiers and comments), test descriptions, commit messages, branch names, pull requests (title and body), `AGENTS.md`, `docs/` and the AI setup under `.claude/`. `docs/modernization-spec.md` is the exception: it is the pt-BR planning document the issues came from, and stays as it is.
 
 ### Package manager
@@ -72,8 +72,6 @@ pnpm playwright test src/tests/e2e/finance.spec.ts
 
 ### Project structure
 
-Target structure (#10):
-
 ```text
 src/
 ├── components/
@@ -82,12 +80,13 @@ src/
 ├── composables/         # Shared composables (use-<name>.ts)
 ├── constants/           # Shared constants
 ├── infra/               # firebase-config.ts, database.ts, errors.ts, rschedule.ts, zod.ts, scripts/
-├── layouts/             # App shell of each route group
+├── layouts/             # App shell of each route group (AppLayout, AuthLayout)
 ├── models/<domain>/     # model.ts (<domain>Model), types.ts, schema.ts, utils.ts
 ├── pages/               # File-based routes (vue-router 5), kebab-case pt-BR segments
-│   ├── (auth)/          # entrar, cadastro, redefinir-senha, verificar-email
-│   └── (app)/           # carteira (index), entradas, saidas
+│   ├── (auth)/          # _parent.vue, entrar, cadastro, redefinir-senha, verificar-email
+│   └── (app)/           # _parent.vue, carteira (index), entradas, saidas
 ├── plugins/             # Vuetify and plugin registration
+├── router/              # Router instance, navigation guard and route access rules (access.ts)
 ├── stores/              # Setup stores, one per domain (<domain>-store.ts)
 ├── tests/               # e2e suite, orchestrator, seed, fixtures and test helpers (see Testing)
 ├── types/               # Generic types
@@ -97,8 +96,6 @@ src/
 ```
 
 Outside `src/`: `docs/` (project docs) and `scripts/` (production migration scripts, run by hand).
-
-Today the code still has a single options store (`stores/app.ts`) and the components flat in `components/`; #10 moves them to the structure above.
 
 #### Layers
 
@@ -144,22 +141,22 @@ const deleteUniqueById = (id: string): Promise<string> =>
 export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 ```
 
-**`src/stores/`** (#10) — setup stores (`defineStore('finance', () => { ... })`), one per domain (`auth`, `finance`, `notification`). They hold state and call the models; business rules live in the models, not in the stores. Use `storeToRefs` when destructuring state. The `auth` store is fed by a single `onAuthStateChanged` listener.
+**`src/stores/`** — setup stores (`defineStore('finance', () => { ... })`), one per domain (`auth`, `finance`, `notification`), with no async data library (decision D3: Pinia Colada isn't worth it at the app's size). They hold state and call the models; business rules live in the models, not in the stores. Use `storeToRefs` when destructuring state. The `auth` store is fed by a single `onAuthStateChanged` listener. An action that calls a model goes through `notificationStore.run(action, { isLoading, errorTitle, successTitle })`, which toggles the loader, shows the alert and resolves to `true` on success, so the page can close a form or navigate only when the action worked.
 
 ### Routing
 
 - File-based routing with vue-router 5 (`vue-router/vite`, which must come **before** `Vue()` in the Vite plugins). Route names and params are typed by the generated `src/typed-router.d.ts`.
-- Route groups: `(auth)` pages redirect a signed-in user to the app; `(app)` pages require a signed-in user with a verified email. A global `router.beforeEach` guard enforces this from the route `meta`, declared with `definePage({ meta: { ... } })`. Components don't redirect on auth changes (#10).
-- A component used by a single page lives in a `_components/` folder next to it, which the router plugin excludes from route generation (#10).
+- Route groups: `(auth)` pages redirect a signed-in user with a verified email to the app; `(app)` pages require a signed-in user with a verified email. Each group's `_parent.vue` renders its layout and declares `definePage({ meta: { access } })` for the whole group; a page overrides it in its own `definePage` (`verificar-email` is `unverified`). The global `router.beforeEach` guard in `src/router/index.ts` waits for the restored session and redirects with `getAccessRedirect` (`src/router/access.ts`). Components don't redirect on auth changes: after an action (sign-in, sign-up, sign-out) the page navigates, and the guard decides where the user may go.
+- A component used by a single page lives in a `_components/` folder next to it, which the router plugin excludes from route generation (`exclude` in `vite.config.mts`).
 - Page file names are kebab-case: they become the URL.
 
 ### Components
 
 - `<script setup lang="ts">` in every component.
 - Props typed with `defineProps<T>()`, using Vue 3.5 reactive props destructuring for defaults; events typed with `defineEmits<{ ... }>()`; `ref`s typed when the initial value doesn't give the type. ESLint enforces these (`vue/component-api-style`, `vue/block-lang`, `vue/define-props-declaration`, `vue/define-emits-declaration`, `vue/require-typed-ref`).
-- `defineModel()` for anything bound with `v-model`, instead of a prop + local ref + `watch` + `emit('update:x')` (#10).
-- Emit events instead of receiving callback props (`@submit`, `@change`), except where a component needs the callback's return value (#10).
-- Component names in **PascalCase** with **more than one word** (`AppLayout`, `ConfirmDialog`, `PeriodSelect`), as required by the Vue style guide (`vue/multi-word-component-names`, #10), and used in PascalCase in templates (`<ConfirmDialog>`). Every file is kebab-case, `.vue` files included (`confirm-dialog.vue`).
+- `defineModel()` for anything bound with `v-model`, instead of a prop + local ref + `watch` + `emit('update:x')`. A boolean model follows the boolean naming (`v-model:is-open`).
+- Emit events instead of receiving callback props (`@submit`, `@change`), except where a component needs the callback's return value.
+- Component names in **PascalCase** with **more than one word** (`AppLayout`, `ConfirmDialog`, `PeriodSelect`), as required by the Vue style guide (`vue/multi-word-component-names`; pages are exempt, since their name comes from the URL), and used in PascalCase in templates (`<ConfirmDialog>`). Every file is kebab-case, `.vue` files included (`confirm-dialog.vue`).
 - Vuetify components are auto-imported by `vite-plugin-vuetify`. Vue APIs and our own components are imported explicitly (decision D2).
 - Prefer Vuetify components and utility classes over custom CSS; global Vuetify settings go in `src/styles/settings.scss` and `src/plugins/vuetify.ts`.
 - Semantics: navigation uses `v-btn`/`v-list-item` with `to` (internal) or `href` (external), actions use `v-btn`, never `<div @click>`; icon-only buttons have an `aria-label`; inputs have a `label`; dialogs have a title.
@@ -168,7 +165,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 - Schemas in Zod 4, with pt-BR messages (`z.config(z.locales.ptBR())` as the fallback in `src/infra/zod.ts`). Each domain schema lives in `models/<domain>/schema.ts`: the form schema (`financeFormSchema`), with the values as the form holds them, and the model's input schema (`financeInputSchema`), which uses `satisfies z.ZodType<TFinanceInput>` to stay in sync with the input type.
 - VeeValidate 4 takes the schema through our own `toTypedSchema` adapter (`src/utils/typed-schema.ts`), since `@vee-validate/zod` 4.x only supports Zod 3. Drop the adapter once VeeValidate 5, which accepts Standard Schema directly, is stable.
-- Enum options shown in a select come from a single constant list, and the stored value is the option's value, never its pt-BR label (#10).
+- Enum options shown in a select come from a single constant list, and the stored value is the option's value, never its pt-BR label (`recurringOptions`, bound with `item-title="label"` and `item-value="value"`).
 
 ### Code style
 

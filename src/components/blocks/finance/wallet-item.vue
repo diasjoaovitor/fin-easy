@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed } from 'vue'
 
 import { formatCurrency } from '@/utils/formatters'
 
@@ -10,13 +10,8 @@ const { color } = defineProps<{
   color: string
 }>()
 
-const style = ref(`border-color: rgb(var(--v-theme-${color})) !important`)
-
-watch(
-  () => color,
-  (newColor) => {
-    style.value = `border-color: rgb(var(--v-theme-${newColor})) !important`
-  }
+const style = computed(
+  () => `border-color: rgb(var(--v-theme-${color})) !important`
 )
 </script>
 

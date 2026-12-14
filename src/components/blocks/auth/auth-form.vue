@@ -13,8 +13,9 @@ const props = defineProps<{
   title: string
   fields: readonly TAuthFormField<Extract<keyof z.input<TSchema>, string>>[]
   schema: TSchema
-  request: (values: z.output<TSchema>) => Promise<void>
 }>()
+
+const emit = defineEmits<{ submit: [values: z.output<TSchema>] }>()
 
 const { handleSubmit } = useForm<z.input<TSchema>, z.output<TSchema>>({
   validationSchema: toTypedSchema(props.schema)
@@ -25,20 +26,20 @@ for (const field of props.fields) {
   veeFields[field.name] = useField(field.name)
 }
 
-const submit = handleSubmit(async (values) => {
-  await props.request(values)
+const onSubmit = handleSubmit((values) => {
+  emit('submit', values)
 })
 </script>
 
 <template>
   <div class="d-flex flex-column justify-center align-center flex-1-1">
-    <v-card width="100vw" max-width="400">
+    <v-card width="100%" max-width="400">
       <v-card-title class="mb-4 mt-2">
         <v-icon class="mr-2">mdi-account-circle</v-icon>
         {{ title }}
       </v-card-title>
       <v-card-text>
-        <v-form novalidate @submit.prevent="submit">
+        <v-form novalidate @submit.prevent="onSubmit">
           <v-text-field
             v-for="field in fields"
             :key="field.name"

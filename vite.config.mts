@@ -15,7 +15,9 @@ export default defineConfig({
   plugins: [
     VueRouter({
       dts: 'src/typed-router.d.ts',
-      caseSensitive: true
+      caseSensitive: true,
+      // Components used by a single page live next to it
+      exclude: ['**/_components/**']
     }),
     Vue({
       template: { transformAssetUrls }

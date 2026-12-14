@@ -8,7 +8,7 @@ const input = {
   value: '1.500,00',
   date: '2025-01-15',
   category: 'Moradia',
-  frequency: 'Não repetir',
+  frequency: null,
   numberOfRepeats: '1'
 }
 
@@ -30,6 +30,16 @@ describe('financeFormSchema', () => {
 
   it('accepts the smallest value above zero', () => {
     expect(getIssueMessages({ ...input, value: '0,01' })).toEqual([])
+  })
+
+  it('accepts a recurring frequency', () => {
+    expect(getIssueMessages({ ...input, frequency: 'MONTHLY' })).toEqual([])
+  })
+
+  it('rejects the label of a frequency', () => {
+    expect(getIssueMessages({ ...input, frequency: 'Mensal' })).toEqual([
+      'Frequência inválida'
+    ])
   })
 
   it('rejects a string that is not a date', () => {
