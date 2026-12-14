@@ -2,8 +2,8 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { authConfig } from '@/config'
 import { navItems } from '@/constants'
+import { auth } from '@/infra/firebase-config'
 import { useAppStore } from '@/stores'
 
 import Alert from './alert.vue'
@@ -17,13 +17,16 @@ const router = useRouter()
 const route = useRoute()
 const path = ref(route.path)
 
-const user = ref(authConfig.currentUser)
+const user = ref(auth.currentUser)
 
 const store = useAppStore()
 
 const publicRoutes = ['/signin', '/signup', '/verify-email', '/reset-password']
 
-authConfig.onAuthStateChanged((currentUser) => {
+auth.onAuthStateChanged((currentUser) => {
+  // Before the unverified early return: verify-email opens the app after refreshing the token, with
+  // no new auth state, and the app shell needs the user
+  user.value = currentUser
   if (currentUser?.emailVerified) {
     void router.push('/')
   } else if (currentUser?.emailVerified === false) {
@@ -33,7 +36,6 @@ authConfig.onAuthStateChanged((currentUser) => {
     void router.push('/signin')
   }
 
-  user.value = currentUser
   store.isLoading = false
 })
 

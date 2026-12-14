@@ -3,3 +3,9 @@ dist
 .env
 .claude/settings.local.json
 .vercel
+.env.*.local
+firebase-emulators.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+seed-credentials.json

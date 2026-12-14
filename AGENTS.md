@@ -2,13 +2,13 @@
 
 Guidance for AI agents (Claude Code and others) working in this repository. `CLAUDE.md` only imports this file.
 
-This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#8)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
+This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#9)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
 
 ## Project Conventions
 
 ### Scope
 
-This is **FinEasy**, a personal finance web app: each user records incomes and expenses, simple or recurring (`@rschedule`), browses them by month and sees the wallet balance of the period. The stack: Vue 3 + TypeScript + Vite + Vuetify, with Firebase (Auth + Firestore) as the backend, Pinia, VeeValidate and Zod. There is no server of our own: the browser talks to Firestore directly, and `firestore.rules` is what keeps each user's data private (#8).
+This is **FinEasy**, a personal finance web app: each user records incomes and expenses, simple or recurring (`@rschedule`), browses them by month and sees the wallet balance of the period. The stack: Vue 3 + TypeScript + Vite + Vuetify, with Firebase (Auth + Firestore) as the backend, Pinia, VeeValidate and Zod. There is no server of our own: the browser talks to Firestore directly, and `firestore.rules` is what keeps each user's data private.
 
 ### Language
 
@@ -24,13 +24,13 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 - The exact-version rule does not apply to MCP servers (`.mcp.json`) or scripts, which may use `@latest` (e.g. `pnpm dlx @playwright/mcp@latest`). They must still run through `pnpm dlx`.
 - The Node version is pinned in `.nvmrc` (`lts/krypton`), and `engines.node` (`24.x`) in `package.json` follows its major, for hosts that ignore `.nvmrc`. The pnpm version is in `packageManager`; Vercel uses it through `ENABLE_EXPERIMENTAL_COREPACK=1`.
 - TypeScript stays on `~6.0`, as in `create-vue`, until `vue-tsc` supports TypeScript 7.
-- `firebase-tools` is a devDependency: run its CLI with `pnpm exec firebase` (#8).
+- `firebase-tools` is a devDependency: run its CLI with `pnpm exec firebase`.
 - `@/*` resolves to `src/*`.
 
 ### Commands
 
 ```bash
-pnpm dev              # start the Firebase emulators and the dev server (emulators: #8)
+pnpm dev              # start the Firebase emulators and the dev server
 pnpm build            # type-check and production build (vue-tsc + vite build)
 pnpm preview          # serve the production build locally
 pnpm test             # run the Vitest unit tests once
@@ -43,9 +43,9 @@ pnpm eslint:fix       # lint and auto-fix
 pnpm prettier:check   # check formatting
 pnpm prettier:fix     # format
 pnpm spell:check      # check spelling (cspell)
-pnpm services:up      # start the Firebase emulators (Auth + Firestore) in the background, unless they are already running (#8)
-pnpm services:down    # stop the emulators (#8)
-pnpm db:seed          # create a verified user with sample data in the emulators (#8)
+pnpm services:up      # start the Firebase emulators (Auth + Firestore) in the background, unless they are already running
+pnpm services:down    # stop the emulators
+pnpm db:seed          # create a verified user with sample data in the emulators
 ```
 
 To run a single test file:
@@ -55,10 +55,10 @@ pnpm vitest run src/models/finance/utils.test.ts
 pnpm playwright test src/tests/e2e/finance.spec.ts
 ```
 
-### Environment & local services (#8)
+### Environment & local services
 
-- The committed `.env.development` holds the local values and needs no secret: outside production, the app always uses the Firebase emulators. The `demo-fin-easy` project ID makes Firebase refuse any access to real resources. The same file serves Vite in `pnpm dev`, Vitest (`test.env` in `vite.config.ts`, since the `test` mode only reads `.env.test`), Playwright and `services:up`. It replaces `.env.example`.
-- The production variables (`VITE_API_KEY`, `VITE_AUTH_DOMAIN`, `VITE_PROJECT_ID`, `VITE_STORAGE_BUCKET`, `VITE_MESSAGING_SENDER_ID`, `VITE_APP_ID` and `VITE_MEASUREMENT_ID`) live in Vercel and are listed in the "Variáveis de ambiente" section of `README.md`; keep that table in sync when adding one. To use them locally (e.g. a script in `scripts/`), create a git-ignored `.env.production.local`. Until #8, the variables keep the `VITE_APP_*` prefix.
+- The committed `.env.development` holds the local values and needs no secret: outside production, the app always uses the Firebase emulators. The `demo-fin-easy` project ID makes Firebase refuse any access to real resources. The same file serves Vite in `pnpm dev`, Vitest (`test.env` in `vite.config.mts`, since the `test` mode only reads `.env.test`), Playwright and `services:up`. It replaces `.env.example`.
+- The production variables (`VITE_API_KEY`, `VITE_AUTH_DOMAIN`, `VITE_PROJECT_ID`, `VITE_STORAGE_BUCKET`, `VITE_MESSAGING_SENDER_ID`, `VITE_APP_ID` and `VITE_MEASUREMENT_ID`) live in Vercel and are listed in the "Variáveis de ambiente" section of `README.md`; keep that table in sync when adding one. To use them locally (e.g. a script in `scripts/`), create a git-ignored `.env.production.local`.
 - The emulators need Java. `pnpm services:up` (`src/infra/scripts/emulators.ts`) starts them in the background only when they aren't running yet, writes their output to `firebase-emulators.log` and waits for Auth and Firestore to answer.
 - The emulator data lives in memory while the emulators run, so it survives restarts of `pnpm dev` and is gone after `pnpm services:down` and `pnpm test:e2e`, which restarts the emulators before the suite: the Firestore emulator's memory only grows, even when documents are deleted.
 - The emulator loads `firestore.rules` only on start: after changing the rules, run `pnpm services:down` and start it again.
@@ -67,8 +67,8 @@ pnpm playwright test src/tests/e2e/finance.spec.ts
 
 - The app is a static SPA hosted on **Vercel**, linked to the GitHub repository: a merge to `main` deploys to production, and each pull request gets a preview deployment. `vercel.json` rewrites every path to `/index.html`, so the file-based routes work on a reload.
 - `vite build` runs in `production` mode, so `.env.development` is not loaded: the build takes the `VITE_*` variables set in the Vercel project, and with them the app connects to the real Firebase project (`src/infra/firebase-config.ts` only connects to the emulators when `MODE` is not `production`). The `VITE_*` values end up in the public bundle: they identify the Firebase project, and the access control is in `firestore.rules`.
-- `firestore.rules` is not deployed by Vercel: publish it with `pnpm exec firebase deploy --only firestore:rules` after merging a change to it (#8).
-- Data migrations of the production project (e.g. moving `finances` to `users/{uid}/finances`) are scripts in `scripts/`, run by hand after the merge with a `.env.production.local` (#8).
+- `firestore.rules` is not deployed by Vercel: publish it with `pnpm exec firebase deploy --only firestore:rules` after merging a change to it.
+- Data migrations of the production project (e.g. moving `finances` to `users/{uid}/finances`) are scripts in `scripts/`, run by hand after the merge with a `.env.production.local`, before publishing the `firestore.rules` change that comes with them.
 
 ### Project structure
 
@@ -115,7 +115,7 @@ pages, layouts → components, composables → stores → models → infra
 
 **`src/infra/`** — `database.ts` exposes a generic `database` object (`findUniqueById`, `findMany` with `queryConstraints`, `create`, `createMany`, `update`, `updateMany`, `deleteUniqueById`, `deleteMany`) over Firestore. Every document automatically gets `id`, `createdAt` and `updatedAt` (`serverTimestamp()` in the database, `Timestamp.now()` in the returned value), and batch writes are split in chunks of 500. Data is per user: the models build the path with `getUserPath(PATH)`, which returns `users/${uid}/${PATH}`. `errors.ts` defines `AppError` (`message` and `action`, in pt-BR) and maps the Firebase errors to it in a single place.
 
-**`firestore.rules`** (#8) — only the user, with a verified email, reads and writes `users/{uid}/**`. Since the rule reads the `email_verified` claim from the ID token, refresh the token (`getIdToken(true)`) whenever the email is verified during the session — `reload()` is not enough.
+**`firestore.rules`** — only the user, with a verified email, reads and writes `users/{uid}/**`. Since the rule reads the `email_verified` claim from the ID token, refresh the token (`getIdToken(true)`) whenever the email is verified during the session — `reload()` is not enough.
 
 **`src/models/`** — domain models. Each model validates its own input (`schema.parse(input)`) and defines the business operations (including the recurrence rules) by calling `database` with the collection path. The functions are `const` arrow functions, not marked `async`: they return the `database` `Promise` directly. The `<domain>Model` object that lists them goes at the end of the file.
 
@@ -219,7 +219,7 @@ src/
     ├── _utils/          # unit test helpers
     ├── e2e/             # e2e suite (Playwright), *.spec.ts (#11)
     ├── orchestrator.ts  # createUserData / createUser / verifyEmail / populateDatabase against the emulators (#11)
-    └── seed.ts          # data of `pnpm db:seed` (#8)
+    └── seed.ts          # data of `pnpm db:seed`
 ```
 
 - **Vitest** — unit tests only, which run in seconds, with no network and no emulators: pure functions (recurrence, wallet, formatters, period, error mapping) and error scenarios that need to force a database rejection, with `vi.spyOn(financeModel, 'create').mockRejectedValueOnce(...)` in the store or composable. One test file per module, with the same name (`utils.ts` → `utils.test.ts`). Each file mocks only what it uses; there are no global mocks, and `vitest.setup.ts` restores every mock before each test. Every file runs in `jsdom`. Component tests, when worth it, use `@testing-library/vue` (decision D5).
@@ -239,12 +239,12 @@ When renaming a job, update the required checks in the `main` ruleset (Settings 
 
 ### AI tooling
 
-- **MCPs** (`.mcp.json`): **Context7** for library docs (Vue, Vuetify, Vue Router, Pinia, VeeValidate, Zod, Firebase, Vite...); **Playwright** to open the app in the browser and check a change; **Vuetify MCP** (hosted, `https://mcp.vuetifyjs.com/mcp`) for Vuetify component APIs. The **Firebase** MCP comes with #8; it uses the account signed in to the `firebase` CLI, that is, the **production** project: only read data when the user asks, and never write or delete anything on their behalf.
+- **MCPs** (`.mcp.json`): **Context7** for library docs (Vue, Vuetify, Vue Router, Pinia, VeeValidate, Zod, Firebase, Vite...); **Playwright** to open the app in the browser and check a change; **Vuetify MCP** (hosted, `https://mcp.vuetifyjs.com/mcp`) for Vuetify component APIs. The **Firebase** MCP uses the account signed in to the `firebase` CLI, that is, the **production** project: only read data when the user asks, and never write or delete anything on their behalf.
 - **Skills** (`.claude/skills/`):
   - `new-component` — a new shared component in `components/ui` or `components/blocks`, or a page's private one.
   - `review-copy` — reviews naming, comments, test descriptions, UI copy and docs.
 - **Subagents** (`.claude/agents/`): `ui-reviewer` reviews the changed components and pages against the conventions in this file.
-- `.claude/settings.json` asks for confirmation before every `git commit`, `git push` and `gh pr create`.
+- `.claude/settings.json` asks for confirmation before every `git commit`, `git push`, `gh pr create` and Firebase MCP call.
 
 ## Development Workflow
 

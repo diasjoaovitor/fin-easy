@@ -1,21 +1,46 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { authConfig } from '@/config'
+import { auth } from '@/infra/firebase-config'
 import { useAppStore } from '@/stores'
-
-const user = authConfig.currentUser
 
 const store = useAppStore()
 const router = useRouter()
 
-if (user?.emailVerified) {
-  void router.push('/')
+const email = ref<string | null>(null)
+const isChecking = ref(false)
+
+const checkEmailVerification = async () => {
+  const user = auth.currentUser
+  if (!user || isChecking.value || document.visibilityState !== 'visible')
+    return
+  isChecking.value = true
+  try {
+    if (await store.refreshEmailVerification(user)) await router.push('/')
+  } finally {
+    isChecking.value = false
+  }
 }
 
-const email = user?.email
+const handleVisibilityChange = () => {
+  void checkEmailVerification()
+}
+
+onMounted(async () => {
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  // On a reload, Firebase restores the session after the page mounts
+  await auth.authStateReady()
+  email.value = auth.currentUser?.email ?? null
+  await checkEmailVerification()
+})
+
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+})
 
 const resend = async () => {
+  const user = auth.currentUser
   if (!user) return
   await store.resendEmailVerification(user)
 }

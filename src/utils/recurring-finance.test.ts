@@ -8,7 +8,6 @@ import { transformToRecurringFinance } from './recurring-finance'
 const createFinance = (
   data: Partial<TCreateData<TFinanceModel>>
 ): TCreateData<TFinanceModel> => ({
-  userRef: 'user-id',
   type: '-',
   value: 100,
   description: 'Aluguel',

@@ -3,9 +3,6 @@ import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
 
-export const getTimestamp = (): string =>
-  dayjs().utc().format('YYYY-MM-DDTHH:mm:ss')
-
 export const getPeriod = ({
   year,
   month,
@@ -25,3 +22,9 @@ export const getCurrentYear = (): number => Number(dayjs().utc().format('YYYY'))
 export const getCurrentMonth = (): number => Number(dayjs().utc().format('MM'))
 
 export const getCurrentPeriod = (): string => dayjs().utc().format('YYYY-MM')
+
+export const getYearRange = (years: number[]): number[] => {
+  const first = Math.min(...years, getCurrentYear())
+  const last = Math.max(...years, getCurrentYear())
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index)
+}

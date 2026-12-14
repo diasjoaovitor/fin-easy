@@ -1,10 +1,11 @@
+import type { Timestamp } from 'firebase/firestore'
+
 export type TFinanceType = '+' | '-'
 
 export type TFrequencyType = 'YEARLY' | 'WEEKLY' | 'MONTHLY' | null
 
 export type TFinanceModel = {
   id: string
-  userRef: string
   type: TFinanceType
   value: number
   description?: string
@@ -14,6 +15,6 @@ export type TFinanceModel = {
   frequency: TFrequencyType
   numberOfRepeats: number
   numberOfRepeat: number
-  createdAt: string
-  updatedAt: string
+  createdAt: Timestamp
+  updatedAt: Timestamp
 }

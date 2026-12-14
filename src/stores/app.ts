@@ -2,22 +2,19 @@ import dayjs from 'dayjs'
 import { type AuthError, type User } from 'firebase/auth'
 import { defineStore } from 'pinia'
 
-import { authConfig } from '@/config'
-import type { TFinanceModel, TYearModel } from '@/models'
-import { AuthService, FinanceService, YearService } from '@/services'
+import type { TFinanceModel } from '@/models'
+import { AuthService, FinanceService } from '@/services'
 import type { TAlertProps, TCreateData } from '@/types'
 import { getAuthErrorMessage, getCurrentPeriod, getCurrentYear } from '@/utils'
+import { getYearRange } from '@/utils/datetime'
 
 const authService = new AuthService()
 const financeService = new FinanceService()
-const yearService = new YearService()
 
 const CLOSED_ALERT: TAlertProps = { open: false, type: 'success', title: '' }
 
-const addYear = (years: TYearModel, date: string): TYearModel => {
-  const year = Number(dayjs(date).format('YYYY'))
-  return { ...years, years: [...new Set([...years.years, year])] }
-}
+const addYear = (years: number[], date: string): number[] =>
+  getYearRange([...years, dayjs(date).year()])
 
 const handler = async (
   callback: () => Promise<void>,
@@ -53,7 +50,7 @@ const handler = async (
 export const useAppStore = defineStore('app', {
   state: () => ({
     period: getCurrentPeriod(),
-    years: { years: [getCurrentYear()] } as TYearModel,
+    years: [getCurrentYear()],
     finances: [] as TFinanceModel[],
     isLoading: true,
     alert: { ...CLOSED_ALERT }
@@ -62,8 +59,7 @@ export const useAppStore = defineStore('app', {
     async signUp({ email, password }: { email: string; password: string }) {
       await handler(
         async () => {
-          const userRef = await authService.signUp(email, password)
-          await yearService.create({ userRef, years: [getCurrentYear()] })
+          await authService.signUp(email, password)
         },
         {
           context: this,
@@ -149,11 +145,19 @@ export const useAppStore = defineStore('app', {
         }
       )
     },
+    // Runs in the background whenever the tab becomes visible: no loader, and no alert on failure
+    refreshEmailVerification: async (user: User): Promise<boolean> => {
+      try {
+        return await authService.refreshEmailVerification(user)
+      } catch (error) {
+        console.error(error)
+        return false
+      }
+    },
     async fetchYears() {
       await handler(
         async () => {
-          const user = authConfig.currentUser
-          this.years = await yearService.find(user!.uid)
+          this.years = await financeService.findYears()
         },
         {
           context: this,
@@ -170,8 +174,7 @@ export const useAppStore = defineStore('app', {
     async fetchFinances(period: string) {
       await handler(
         async () => {
-          const user = authConfig.currentUser
-          this.finances = await financeService.findByPeriod(period, user!.uid)
+          this.finances = await financeService.findByPeriod(period)
         },
         {
           context: this,
@@ -189,9 +192,7 @@ export const useAppStore = defineStore('app', {
       await handler(
         async () => {
           await financeService.create(data)
-          const y = addYear(this.years, data.date)
-          await yearService.update(y)
-          this.years = y
+          this.years = addYear(this.years, data.date)
           const p = dayjs(data.date).format('YYYY-MM')
           await this.fetchFinances(p)
           this.period = p
@@ -217,9 +218,7 @@ export const useAppStore = defineStore('app', {
       await handler(
         async () => {
           await financeService.createRecurring(data)
-          const y = addYear(this.years, data.at(-1)!.date)
-          await yearService.update(y)
-          this.years = y
+          this.years = addYear(this.years, data.at(-1)!.date)
           const p = dayjs(data[0].date).format('YYYY-MM')
           await this.fetchFinances(p)
           this.period = p
@@ -245,9 +244,7 @@ export const useAppStore = defineStore('app', {
       await handler(
         async () => {
           await financeService.update(data)
-          const y = addYear(this.years, data.date)
-          await yearService.update(y)
-          this.years = y
+          this.years = addYear(this.years, data.date)
           const p = dayjs(data.date).format('YYYY-MM')
           await this.fetchFinances(p)
           this.period = p
