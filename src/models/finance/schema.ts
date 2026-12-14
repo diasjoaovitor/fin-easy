@@ -1,4 +1,3 @@
-import { RECURRING_LABELS } from '@/constants/recurring-options'
 import { requiredString, z } from '@/infra/zod'
 
 import type { TFinanceInput } from './types'
@@ -6,6 +5,10 @@ import type { TFinanceInput } from './types'
 const type = z.enum(['+', '-'], {
   error: 'Tipo de lançamento deve ser "+" ou "-"'
 })
+
+const frequency = z
+  .enum(['WEEKLY', 'MONTHLY', 'YEARLY'], { error: 'Frequência inválida' })
+  .nullable()
 
 export const financeFormSchema = z.object({
   type,
@@ -19,9 +22,7 @@ export const financeFormSchema = z.object({
     'Data inválida'
   ),
   category: requiredString('Categoria é obrigatória'),
-  frequency: z.enum(RECURRING_LABELS, {
-    error: 'Frequência inválida'
-  }),
+  frequency,
   // VTextField with type="number" emits strings
   numberOfRepeats: z.coerce
     .number({ error: 'Número de repetições é obrigatório' })
@@ -37,9 +38,7 @@ export const financeInputSchema = z.object({
   value: z.number().positive('Valor deve ser maior que zero'),
   date: z.iso.date('Data inválida'),
   category: requiredString('Categoria é obrigatória'),
-  frequency: z
-    .enum(['WEEKLY', 'MONTHLY', 'YEARLY'], { error: 'Frequência inválida' })
-    .nullable(),
+  frequency,
   numberOfRepeats: z
     .int('Número de repetições deve ser inteiro')
     .min(1, 'Número de repetições deve ser maior que zero')

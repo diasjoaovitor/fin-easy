@@ -2,8 +2,8 @@ import type { InputTypeHTMLAttribute } from 'vue'
 
 export type TFormMode = 'create' | 'update'
 
-export type TAlertProps = {
-  open: boolean
+export type TNotification = {
+  isOpen: boolean
   title: string
   type: 'success' | 'info' | 'warning' | 'error'
   text?: string

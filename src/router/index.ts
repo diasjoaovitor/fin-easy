@@ -1,9 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 
+import { useAuthStore } from '@/stores/auth-store'
+
+import { getAccessRedirect } from './access'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: routes
+})
+
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore()
+  // On a reload, Firebase restores the session asynchronously
+  await authStore.waitForAuthState()
+  return getAccessRedirect(to.meta.access, {
+    isSignedIn: authStore.user !== null,
+    isEmailVerified: authStore.isEmailVerified
+  })
 })
 
 router.onError((error, to) => {

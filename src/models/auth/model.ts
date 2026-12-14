@@ -35,6 +35,14 @@ const refreshEmailVerification = async (user: User): Promise<boolean> => {
   return true
 }
 
+// On startup, Firebase reloads the restored user: emailVerified may already be true while the
+// cached ID token still has email_verified: false
+const syncEmailVerification = async (user: User): Promise<void> => {
+  if (!user.emailVerified) return
+  const { claims } = await user.getIdTokenResult()
+  if (!claims.email_verified) await user.getIdToken(true)
+}
+
 const resetPassword = async (input: TResetPasswordInput): Promise<void> => {
   const { email } = resetPasswordSchema.parse(input)
   await sendPasswordResetEmail(auth, email)
@@ -46,5 +54,6 @@ export const authModel = {
   signOut,
   resendEmailVerification,
   refreshEmailVerification,
+  syncEmailVerification,
   resetPassword
 }

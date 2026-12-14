@@ -1,17 +1,8 @@
 import type { TFrequencyType } from '@/models/finance/types'
 
-export const RECURRING_LABELS = [
-  'Não repetir',
-  'Semanal',
-  'Mensal',
-  'Anual'
-] as const
-
-type TRecurringLabel = (typeof RECURRING_LABELS)[number]
-
 type TRecurringOption = {
-  label: TRecurringLabel
-  value: TFrequencyType | null
+  label: string
+  value: TFrequencyType
 }
 
 export const recurringOptions: TRecurringOption[] = [

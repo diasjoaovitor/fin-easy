@@ -13,11 +13,11 @@ export const navItems: TNavItem[] = [
   {
     title: 'Entradas',
     icon: 'mdi-arrow-up',
-    to: '/incomes'
+    to: '/entradas'
   },
   {
     title: 'Saídas',
     icon: 'mdi-arrow-down',
-    to: '/expenses'
+    to: '/saidas'
   }
 ]
