@@ -32,10 +32,10 @@ const emit = defineEmits<{ 'select:finance': [finance: TFinanceModel] }>()
             "
           />
           <div v-if="item.description">
-            <h3 class="text-caption">
+            <h3 class="text-body-small">
               {{ item.category }}
             </h3>
-            <p class="text-h6">
+            <p class="text-title-large font-weight-medium">
               {{ item.description }}
               <span v-if="item.numberOfRepeats > 1">{{
                 `${item.numberOfRepeat}/${item.numberOfRepeats}`
@@ -43,16 +43,16 @@ const emit = defineEmits<{ 'select:finance': [finance: TFinanceModel] }>()
             </p>
           </div>
           <div v-else>
-            <p class="text-h6">
+            <p class="text-title-large font-weight-medium">
               {{ item.category }}
             </p>
           </div>
         </div>
         <div>
-          <h3 class="text-caption text-right">
+          <h3 class="text-body-small text-right">
             {{ dayjs(item.date).format('DD/MM/YYYY') }}
           </h3>
-          <p class="text-h6">
+          <p class="text-title-large font-weight-medium">
             {{ formatCurrency(item.value) }}
           </p>
         </div>

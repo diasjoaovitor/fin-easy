@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import dayjs from 'dayjs'
 import { useField, useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
 
@@ -91,13 +90,6 @@ watch(
     categoryField.value.value = 'Outros'
   },
   { immediate: true }
-)
-
-watch(
-  () => dateField.value.value,
-  (newDate) => {
-    dateField.value.value = dayjs(newDate).format('YYYY-MM-DD')
-  }
 )
 
 watch(
@@ -220,7 +212,7 @@ const submit = handleSubmit(async (values) => {
           </v-radio-group>
           <v-radio-group v-model="categoryField.value.value">
             <fieldset class="pa-4 pt-2 rounded">
-              <legend class="text-caption text-medium-emphasis">
+              <legend class="text-body-small text-medium-emphasis">
                 Categoria
               </legend>
               <div
@@ -245,7 +237,7 @@ const submit = handleSubmit(async (values) => {
                     {{ icon }}
                   </v-icon>
                   <div
-                    class="text-caption"
+                    class="text-body-small"
                     :class="{
                       [`text-${color}`]: label === categoryField.value.value
                     }"
@@ -277,7 +269,6 @@ const submit = handleSubmit(async (values) => {
           <v-date-input
             v-model="dateField.value.value"
             :error-messages="dateField.errorMessage.value"
-            type="date-local"
             label="Data"
             variant="outlined"
             :color="color"

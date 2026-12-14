@@ -8,7 +8,7 @@ Projeto desenvolvido como parte dos meus estudos em **Vue.js**, sendo este, meu 
 
 ## ✨ Tecnologias
 
-- 🖼️ **Frontend**: [Vue 3](https://vuejs.org/) e [Vuetify 3](https://vuetifyjs.com/en/) para uma experiência de desenvolvimento de IU moderna e reativa
+- 🖼️ **Frontend**: [Vue 3](https://vuejs.org/) e [Vuetify 4](https://vuetifyjs.com/en/) para uma experiência de desenvolvimento de IU moderna e reativa
 - 🗃️ **Gerenciamento de estado**: integrado ao [Pinia](https://pinia.vuejs.org/), a solução de gerenciamento de estado modular e intuitiva para Vue.
 - 🚦 **Roteamento**: utiliza o [Vue Router](https://router.vuejs.org/) para navegação SPA
 - 💻 **Experiência de desenvolvimento aprimorada**: beneficie-se da verificação de tipo estático do [TypeScript](https://www.typescriptlang.org/) e do conjunto de [plug-ins ESLint](https://eslint.vuejs.org/) para Vue, garantindo qualidade e consistência do código.

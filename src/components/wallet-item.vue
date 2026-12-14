@@ -27,14 +27,14 @@ watch(
   >
     <div>
       <v-card-title
-        class="text-subtitle-1 pb-0 text-medium-emphasis font-weight-regular"
+        class="text-body-large pb-0 text-medium-emphasis font-weight-regular"
       >
         {{ label }}
       </v-card-title>
-      <v-card-text class="text-h4">
+      <v-card-text class="text-headline-large">
         {{ formatCurrency(value) }}
       </v-card-text>
     </div>
-    <v-icon :icon="icon" class="text-h2 text-medium-emphasis" />
+    <v-icon :icon="icon" class="text-display-large text-medium-emphasis" />
   </v-card>
 </template>

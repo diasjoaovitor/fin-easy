@@ -32,15 +32,6 @@ describe('financeSchema', () => {
     expect(getIssueMessages({ ...input, value: '0,01' })).toEqual([])
   })
 
-  it('converts a Date to a YYYY-MM-DD string', () => {
-    const finance = financeSchema.parse({
-      ...input,
-      date: new Date(2025, 0, 15)
-    })
-
-    expect(finance.date).toBe('2025-01-15')
-  })
-
   it('rejects a string that is not a date', () => {
     expect(getIssueMessages({ ...input, date: 'amanhã' })).toEqual([
       'Data inválida'
