@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTheme } from 'vuetify'
 
@@ -13,6 +13,11 @@ const authStore = useAuthStore()
 const financeStore = useFinanceStore()
 
 const isDrawerOpen = ref(false)
+
+onMounted(async () => {
+  await financeStore.fetchYears()
+  await financeStore.fetchFinances(financeStore.period)
+})
 
 const handleThemeToggle = () => {
   void theme.toggle()

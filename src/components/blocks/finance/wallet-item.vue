@@ -8,6 +8,7 @@ const { color } = defineProps<{
   value: number
   icon: string
   color: string
+  isLoading?: boolean
 }>()
 
 const style = computed(
@@ -27,7 +28,13 @@ const style = computed(
         {{ label }}
       </v-card-title>
       <v-card-text class="text-headline-large">
-        {{ formatCurrency(value) }}
+        <v-skeleton-loader
+          :loading="isLoading"
+          type="heading"
+          color="transparent"
+        >
+          {{ formatCurrency(value) }}
+        </v-skeleton-loader>
       </v-card-text>
     </div>
     <v-icon :icon="icon" class="text-display-large text-medium-emphasis" />

@@ -3,7 +3,7 @@ import { useField, useForm } from 'vee-validate'
 import { computed, useId, watch } from 'vue'
 
 import { expenseCategories, incomeCategories } from '@/constants/categories'
-import type { TDefaultFinance } from '@/constants/finance'
+import { financeTypes, type TDefaultFinance } from '@/constants/finance'
 import { recurringOptions } from '@/constants/recurring-options'
 import {
   financeFormSchema,
@@ -61,9 +61,7 @@ const isRecurring = computed(() => frequencyField.value.value !== null)
 const categories = computed(() =>
   typeField.value.value === '-' ? expenseCategories : incomeCategories
 )
-const color = computed(() =>
-  typeField.value.value === '+' ? 'primary' : 'error'
-)
+const color = computed(() => financeTypes[typeField.value.value].color)
 
 watch(isOpen, (newIsOpen) => {
   if (newIsOpen) resetForm({ values: getInitialValues() })
@@ -150,8 +148,16 @@ const onSubmit = handleSubmit((values) => {
             inline
             @update:model-value="handleTypeChange"
           >
-            <v-radio label="Entrada" value="+" color="primary" />
-            <v-radio label="Saída" value="-" color="error" />
+            <v-radio
+              :label="financeTypes['+'].label"
+              value="+"
+              :color="financeTypes['+'].color"
+            />
+            <v-radio
+              :label="financeTypes['-'].label"
+              value="-"
+              :color="financeTypes['-'].color"
+            />
           </v-radio-group>
           <fieldset
             role="radiogroup"

@@ -2,6 +2,7 @@ import type { User } from 'firebase/auth'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 
+import { isSessionRevoked } from '@/infra/errors'
 import { auth } from '@/infra/firebase-config'
 import { authModel } from '@/models/auth/model'
 import type {
@@ -32,6 +33,10 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authModel.syncEmailVerification(auth.currentUser)
     } catch (error) {
+      if (isSessionRevoked(error)) {
+        await authModel.signOut()
+        return
+      }
       console.error(error)
     }
     isEmailVerified.value = auth.currentUser.emailVerified

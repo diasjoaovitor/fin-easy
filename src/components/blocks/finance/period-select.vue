@@ -1,25 +1,34 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
+import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 
 import { months } from '@/constants/months'
+import { useFinanceStore } from '@/stores/finance-store'
 import { getPeriod } from '@/utils/datetime'
 
-defineProps<{ years: number[] }>()
+const financeStore = useFinanceStore()
+const { period, years } = storeToRefs(financeStore)
 
-const period = defineModel<string>({ required: true })
+const handlePeriodChange = async (newPeriod: string) => {
+  await financeStore.fetchFinances(newPeriod)
+}
 
 const month = computed({
   get: () => months[dayjs(period.value).month()],
   set: (newMonth: string) => {
-    period.value = getPeriod({ month: newMonth, year: year.value, months })
+    void handlePeriodChange(
+      getPeriod({ month: newMonth, year: year.value, months })
+    )
   }
 })
 
 const year = computed({
   get: () => dayjs(period.value).year(),
   set: (newYear: number) => {
-    period.value = getPeriod({ month: month.value, year: newYear, months })
+    void handlePeriodChange(
+      getPeriod({ month: month.value, year: newYear, months })
+    )
   }
 })
 </script>

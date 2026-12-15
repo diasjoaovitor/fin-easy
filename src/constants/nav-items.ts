@@ -1,3 +1,5 @@
+import { financeTypes } from './finance'
+
 type TNavItem = {
   title: string
   icon: string
@@ -11,13 +13,13 @@ export const navItems: TNavItem[] = [
     to: '/'
   },
   {
-    title: 'Entradas',
-    icon: 'mdi-arrow-up',
+    title: financeTypes['+'].title,
+    icon: financeTypes['+'].icon,
     to: '/entradas'
   },
   {
-    title: 'Saídas',
-    icon: 'mdi-arrow-down',
+    title: financeTypes['-'].title,
+    icon: financeTypes['-'].icon,
     to: '/saidas'
   }
 ]

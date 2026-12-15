@@ -13,14 +13,15 @@ const createUser = ({
   tokenEmailVerified: boolean
 }) => {
   const getIdToken = vi.fn().mockResolvedValue('token')
+  const getIdTokenResult = vi
+    .fn()
+    .mockResolvedValue({ claims: { email_verified: tokenEmailVerified } })
   const user = {
     emailVerified,
     getIdToken,
-    getIdTokenResult: vi
-      .fn()
-      .mockResolvedValue({ claims: { email_verified: tokenEmailVerified } })
+    getIdTokenResult
   } as unknown as User
-  return { user, getIdToken }
+  return { user, getIdToken, getIdTokenResult }
 }
 
 describe('authModel.syncEmailVerification', () => {
@@ -46,14 +47,15 @@ describe('authModel.syncEmailVerification', () => {
     expect(getIdToken).not.toHaveBeenCalled()
   })
 
-  it('keeps the token of an unverified user', async () => {
-    const { user, getIdToken } = createUser({
+  it('checks the token of an unverified user without refreshing it', async () => {
+    const { user, getIdToken, getIdTokenResult } = createUser({
       emailVerified: false,
       tokenEmailVerified: false
     })
 
     await authModel.syncEmailVerification(user)
 
+    expect(getIdTokenResult).toHaveBeenCalled()
     expect(getIdToken).not.toHaveBeenCalled()
   })
 })

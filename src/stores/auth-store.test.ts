@@ -66,4 +66,28 @@ describe('useAuthStore', () => {
     expect(authStore.isEmailVerified).toBe(false)
     expect(useNotificationStore().notification.isOpen).toBe(false)
   })
+
+  it('signs out a restored session whose refresh token was revoked', async () => {
+    vi.spyOn(authModel, 'syncEmailVerification').mockRejectedValueOnce(
+      new FirebaseError('auth/invalid-refresh-token', 'revoked')
+    )
+    const signOut = vi.spyOn(authModel, 'signOut').mockResolvedValueOnce()
+    const authStore = useAuthStore()
+
+    await authStore.waitForAuthState()
+
+    expect(signOut).toHaveBeenCalled()
+  })
+
+  it('keeps a restored session when the token check fails offline', async () => {
+    vi.spyOn(authModel, 'syncEmailVerification').mockRejectedValueOnce(
+      new FirebaseError('auth/network-request-failed', 'offline')
+    )
+    const signOut = vi.spyOn(authModel, 'signOut')
+    const authStore = useAuthStore()
+
+    await authStore.waitForAuthState()
+
+    expect(signOut).not.toHaveBeenCalled()
+  })
 })
