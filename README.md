@@ -29,6 +29,8 @@ pnpm dev
 
 Fora de produção, a aplicação usa os emuladores de Auth e Firestore do Firebase, com os valores do `.env.development`. Não é preciso criar nenhum projeto nem configurar segredos. O `pnpm dev` sobe os emuladores antes do servidor, e o `pnpm db:seed` cria um usuário verificado com dados de exemplo. As credenciais dele ficam em `seed-credentials.json`. A interface dos emuladores fica em http://localhost:4000.
 
+Os testes de ponta a ponta rodam no Chromium do Playwright, instalado uma vez com `pnpm exec playwright install chromium`. O `pnpm test:e2e` reinicia os emuladores e roda a suíte.
+
 ## 🔑 Variáveis de ambiente
 
 As variáveis de produção ficam na Vercel. Para usá-las localmente, por exemplo num script de `scripts/`, crie um `.env.production.local`, que o git ignora.

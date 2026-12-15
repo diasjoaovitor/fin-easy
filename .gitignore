@@ -9,3 +9,7 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 seed-credentials.json
+test-results
+playwright-report
+blob-report
+playwright/.cache
