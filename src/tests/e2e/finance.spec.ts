@@ -15,13 +15,17 @@ const previousMonth = dayjs.utc().subtract(1, 'month').format('YYYY-MM-DD')
 
 const openFinance = async (page: Page, description: string): Promise<void> => {
   await page.getByText(description).click()
-  await expect(page.getByText('Editar lançamento')).toBeVisible()
+  await expect(
+    page.getByRole('dialog', { name: 'Editar lançamento', exact: true })
+  ).toBeVisible()
 }
 
 const deleteOpenedFinance = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Excluir' }).click()
   await page.getByRole('button', { name: 'Sim' }).click()
-  await expect(page.getByText('Lançamento excluído com sucesso!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'Lançamento excluído com sucesso!'
+  )
 }
 
 test.beforeEach(async ({ page, orchestrator }) => {
@@ -33,14 +37,34 @@ test.beforeEach(async ({ page, orchestrator }) => {
 test('creates a simple finance', async ({ page }) => {
   await page.getByRole('button', { name: 'Novo lançamento' }).click()
   await page.getByRole('radio', { name: 'Entrada' }).check()
-  await page.getByText('Salário', { exact: true }).click()
+  await page.getByRole('radio', { name: 'Salário', exact: true }).check()
   await page.getByLabel('Descrição').fill('Salário da empresa')
   await page.getByLabel('Valor').fill('512345')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
-  await expect(page.getByText('Lançamento criado com sucesso!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'Lançamento criado com sucesso!'
+  )
   await expect(page.getByText('Salário da empresa')).toBeVisible()
   await expect(page.getByText('R$ 5.123,45').first()).toBeVisible()
+})
+
+test('selects the category with the arrow keys', async ({ page }) => {
+  await page.getByRole('button', { name: 'Novo lançamento' }).click()
+  await page.getByRole('radio', { name: 'Entrada' }).check()
+  const categories = page.getByRole('radiogroup', { name: 'Categoria' })
+  await categories.getByRole('radio', { name: 'Salário' }).focus()
+
+  await page.keyboard.press('ArrowDown')
+  await expect(categories.getByRole('radio', { name: 'Outros' })).toBeChecked()
+  await expect(categories.getByRole('radio', { name: 'Outros' })).toBeFocused()
+
+  await page.keyboard.press('ArrowDown')
+  await expect(categories.getByRole('radio', { name: 'Bônus' })).toBeChecked()
+
+  await page.keyboard.press('ArrowLeft')
+  await expect(categories.getByRole('radio', { name: 'Outros' })).toBeChecked()
+  await expect(categories.getByRole('radio', { checked: true })).toHaveCount(1)
 })
 
 test('creates a recurring finance', async ({ page }) => {
@@ -52,7 +76,9 @@ test('creates a recurring finance', async ({ page }) => {
   await page.getByLabel('Repetir').fill('3')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
-  await expect(page.getByText('Lançamento criado com sucesso!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'Lançamento criado com sucesso!'
+  )
   await expect(page.getByText('Academia 1/3')).toBeVisible()
 
   await selectPeriod(page, nextMonth)
@@ -69,7 +95,9 @@ test('edits a simple finance', async ({ page, orchestrator }) => {
   await page.getByLabel('Descrição').fill('Feira')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
-  await expect(page.getByText('Lançamento editado com sucesso!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'Lançamento editado com sucesso!'
+  )
   await expect(page.getByText('Feira')).toBeVisible()
   await expect(page.getByText('Mercado')).toBeHidden()
 })
@@ -89,7 +117,9 @@ test('edits every finance of a recurrence', async ({ page, orchestrator }) => {
   await page.getByLabel('Descrição').fill('Fibra')
   await page.getByRole('button', { name: 'Salvar' }).click()
 
-  await expect(page.getByText('Lançamento editado com sucesso!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'Lançamento editado com sucesso!'
+  )
   await expect(page.getByText('Fibra 1/2')).toBeVisible()
 
   await selectPeriod(page, nextMonth)

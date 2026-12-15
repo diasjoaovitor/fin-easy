@@ -43,27 +43,27 @@ const handleResendClick = async () => {
 
 <template>
   <v-card>
-    <v-card-title>
+    <v-card-title tag="h1">
       <v-icon class="mr-2">mdi-email</v-icon>
-      Verificar email
+      Verificar e-mail
     </v-card-title>
     <v-card-text>
       <p>
-        Enviamos um email de verificação para o endereço
+        Enviamos um e-mail de verificação para o endereço
         <strong>{{ user?.email }}</strong
         >. Por favor, verifique sua caixa de entrada e clique no link de
         verificação.
       </p>
       <p class="my-2">
-        Caso não tenha encontrado o email, verifique a caixa de spam ou clique
-        no botão abaixo para reenviar o email de verificação.
+        Caso não tenha encontrado o e-mail, verifique a caixa de spam ou clique
+        no botão abaixo para reenviar o e-mail de verificação.
       </p>
       <v-btn block color="primary" class="mt-4" @click="handleResendClick">
-        Reenviar email de verificação
+        Reenviar e-mail de verificação
       </v-btn>
     </v-card-text>
   </v-card>
-  <RouterLink to="/entrar" class="mt-4 text-center">
+  <v-btn to="/entrar" variant="text" color="primary" class="mt-4">
     Entrar com outra conta
-  </RouterLink>
+  </v-btn>
 </template>

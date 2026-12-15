@@ -34,7 +34,7 @@ const onSubmit = handleSubmit((values) => {
 <template>
   <div class="d-flex flex-column justify-center align-center flex-1-1">
     <v-card width="100%" max-width="400">
-      <v-card-title class="mb-4 mt-2">
+      <v-card-title tag="h1" class="mb-4 mt-2">
         <v-icon class="mr-2">mdi-account-circle</v-icon>
         {{ title }}
       </v-card-title>

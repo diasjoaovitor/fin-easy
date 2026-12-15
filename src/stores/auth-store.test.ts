@@ -44,7 +44,7 @@ describe('useAuthStore', () => {
       isOpen: true,
       type: 'error',
       title: 'Erro ao entrar',
-      text: 'Email ou senha incorretos. Confira suas credenciais e tente de novo.'
+      text: 'E-mail ou senha incorretos. Confira suas credenciais e tente de novo.'
     })
   })
 

@@ -64,7 +64,7 @@ export const useAuthStore = defineStore('auth', () => {
     notificationStore.run(() => authModel.resetPassword(input), {
       isLoading,
       errorTitle: 'Erro ao redefinir a senha',
-      successTitle: 'Email de redefinição enviado!'
+      successTitle: 'E-mail de redefinição enviado!'
     })
 
   const resendEmailVerification = () =>
@@ -74,8 +74,8 @@ export const useAuthStore = defineStore('auth', () => {
       },
       {
         isLoading,
-        errorTitle: 'Erro ao reenviar o email de verificação',
-        successTitle: 'Email de verificação reenviado!'
+        errorTitle: 'Erro ao reenviar o e-mail de verificação',
+        successTitle: 'E-mail de verificação reenviado!'
       }
     )
 

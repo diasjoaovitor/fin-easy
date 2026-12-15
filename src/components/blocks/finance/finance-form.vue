@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate'
-import { computed, watch } from 'vue'
+import { computed, useId, watch } from 'vue'
 
 import { expenseCategories, incomeCategories } from '@/constants/categories'
 import type { TDefaultFinance } from '@/constants/finance'
@@ -25,6 +25,8 @@ const { finance, mode } = defineProps<{
 }>()
 
 const isOpen = defineModel<boolean>('isOpen', { required: true })
+
+const titleId = useId()
 
 const emit = defineEmits<{
   submit: [input: TFinanceInput]
@@ -83,6 +85,23 @@ const handleFrequencyChange = () => {
   }
 }
 
+// Radio group keyboard pattern (https://www.w3.org/WAI/ARIA/apg/patterns/radio/): VSlideGroup
+// already moves the focus with ← → Home End, but not with ↑ ↓
+const handleCategoryKeydown = (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement
+  if (target.getAttribute('role') !== 'radio') return
+  const siblings = [...target.parentElement!.children] as HTMLElement[]
+  const index = siblings.indexOf(target)
+  const offset = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+  if (offset === undefined) return
+  event.preventDefault()
+  siblings[(index + offset + siblings.length) % siblings.length].focus()
+}
+
+const handleCategoryFocus = (label: string) => {
+  categoryField.value.value = label
+}
+
 const handleValueInput = (event: InputEvent) => {
   const input = event.target as HTMLInputElement
   const value = formatCurrencyToNumber(input.value)
@@ -105,20 +124,25 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <v-overlay
+  <v-dialog
     v-model="isOpen"
-    class="d-flex flex-column align-center justify-center"
+    max-width="400"
+    scrollable
+    :aria-labelledby="titleId"
   >
-    <div class="h-screen d-flex flex-column align-center justify-center pa-2">
-      <v-card class="pa-6 overflow-auto" width="100%" max-width="400">
-        <v-card-title class="d-flex justify-space-between align-center pa-0">
+    <v-card class="pa-6">
+      <div class="d-flex justify-space-between align-center">
+        <v-card-title :id="titleId" tag="h2" class="pa-0">
           {{ mode === 'create' ? 'Novo lançamento' : 'Editar lançamento' }}
-          <v-btn
-            icon="mdi-arrow-left"
-            aria-label="Fechar"
-            @click="isOpen = false"
-          />
         </v-card-title>
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          aria-label="Fechar"
+          @click="isOpen = false"
+        />
+      </div>
+      <v-card-text class="pa-0">
         <v-form novalidate @submit.prevent="onSubmit">
           <v-radio-group
             v-model="typeField.value.value"
@@ -129,44 +153,33 @@ const onSubmit = handleSubmit((values) => {
             <v-radio label="Entrada" value="+" color="primary" />
             <v-radio label="Saída" value="-" color="error" />
           </v-radio-group>
-          <v-radio-group v-model="categoryField.value.value">
-            <fieldset class="pa-4 pt-2 rounded">
-              <legend class="text-body-small text-medium-emphasis">
-                Categoria
-              </legend>
-              <div
-                style="
-                  display: grid;
-                  grid-template-columns: 1fr 1fr 1fr;
-                  gap: 4px;
-                "
-              >
-                <v-label
-                  v-for="{ icon, label } in categories"
-                  :key="label"
-                  class="cursor-pointer border rounded pa-2 d-block text-center"
-                  :class="{
-                    [`border-${color}`]: label === categoryField.value.value
-                  }"
-                >
-                  <v-radio :value="label" class="d-none" />
-                  <v-icon
-                    :color="label !== categoryField.value.value ? '' : color"
-                  >
-                    {{ icon }}
-                  </v-icon>
-                  <div
-                    class="text-body-small"
-                    :class="{
-                      [`text-${color}`]: label === categoryField.value.value
-                    }"
-                  >
-                    {{ label }}
-                  </div>
-                </v-label>
-              </div>
-            </fieldset>
-          </v-radio-group>
+          <fieldset
+            role="radiogroup"
+            class="border rounded pa-4 pt-2 mb-4"
+            @keydown="handleCategoryKeydown"
+          >
+            <legend class="text-body-small text-medium-emphasis px-1">
+              Categoria
+            </legend>
+            <v-chip-group
+              v-model="categoryField.value.value"
+              :color="color"
+              mandatory
+              column
+            >
+              <v-chip
+                v-for="{ icon, label } in categories"
+                :key="label"
+                :value="label"
+                :prepend-icon="icon"
+                :text="label"
+                role="radio"
+                :aria-checked="label === categoryField.value.value"
+                :tabindex="label === categoryField.value.value ? 0 : -1"
+                @focus="handleCategoryFocus(label)"
+              />
+            </v-chip-group>
+          </fieldset>
           <v-text-field
             v-model.trim="descriptionField.value.value"
             :error-messages="descriptionField.errorMessage.value"
@@ -253,7 +266,7 @@ const onSubmit = handleSubmit((values) => {
             </v-btn>
           </div>
         </v-form>
-      </v-card>
-    </div>
-  </v-overlay>
+      </v-card-text>
+    </v-card>
+  </v-dialog>
 </template>

@@ -17,7 +17,7 @@ export class AppError extends Error {
 }
 
 const INVALID_CREDENTIALS: TAppErrorData = {
-  message: 'Email ou senha incorretos',
+  message: 'E-mail ou senha incorretos',
   action: 'Confira suas credenciais e tente de novo.'
 }
 
@@ -33,15 +33,15 @@ const UNKNOWN_ERROR: TAppErrorData = {
 
 const FIREBASE_ERRORS: Record<string, TAppErrorData> = {
   'auth/email-already-in-use': {
-    message: 'Email já em uso',
-    action: 'Entre com esse email ou cadastre outro.'
+    message: 'E-mail já em uso',
+    action: 'Entre com esse e-mail ou cadastre outro.'
   },
   'auth/invalid-credential': INVALID_CREDENTIALS,
   'auth/wrong-password': INVALID_CREDENTIALS,
   'auth/user-not-found': INVALID_CREDENTIALS,
   'auth/invalid-email': {
-    message: 'Email inválido',
-    action: 'Confira o email digitado.'
+    message: 'E-mail inválido',
+    action: 'Confira o e-mail digitado.'
   },
   'auth/too-many-requests': {
     message: 'Muitas tentativas seguidas',
@@ -51,7 +51,7 @@ const FIREBASE_ERRORS: Record<string, TAppErrorData> = {
   unavailable: CONNECTION_FAILED,
   'permission-denied': {
     message: 'Acesso negado',
-    action: 'Entre de novo na sua conta e confirme seu email.'
+    action: 'Entre de novo na sua conta e confirme seu e-mail.'
   }
 }
 

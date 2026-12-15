@@ -23,11 +23,11 @@ const onSubmit = async (input: TSignInInput) => {
     :schema="signInSchema"
     @submit="onSubmit"
   >
-    <RouterLink to="/cadastro" class="mb-1 text-center d-block">
+    <v-btn to="/cadastro" variant="text" color="primary" block>
       Não tenho uma conta
-    </RouterLink>
-    <RouterLink to="/redefinir-senha" class="text-center d-block">
+    </v-btn>
+    <v-btn to="/redefinir-senha" variant="text" color="primary" block>
       Esqueci a senha
-    </RouterLink>
+    </v-btn>
   </AuthForm>
 </template>
