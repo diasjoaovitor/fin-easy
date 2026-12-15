@@ -2,7 +2,7 @@ import { FirebaseError } from 'firebase/app'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { AppError, toAppError } from './errors'
+import { AppError, isSessionRevoked, toAppError } from './errors'
 
 const createFirebaseError = (code: string): FirebaseError =>
   new FirebaseError(code, 'Firebase error')
@@ -46,5 +46,20 @@ describe('toAppError', () => {
 
   it('maps any other error to a generic error', () => {
     expect(toAppError(new Error('boom')).message).toBe('Erro inesperado')
+  })
+})
+
+describe('isSessionRevoked', () => {
+  it('detects a revoked refresh token', () => {
+    expect(
+      isSessionRevoked(createFirebaseError('auth/invalid-refresh-token'))
+    ).toBe(true)
+  })
+
+  it.each([
+    createFirebaseError('auth/network-request-failed'),
+    new Error('auth/invalid-refresh-token')
+  ])('ignores any other error', (error) => {
+    expect(isSessionRevoked(error)).toBe(false)
   })
 })

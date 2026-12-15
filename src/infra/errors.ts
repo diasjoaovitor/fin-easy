@@ -69,3 +69,8 @@ export const toAppError = (error: unknown): AppError => {
 
   return new AppError(UNKNOWN_ERROR)
 }
+
+// The SDK signs the user out on its own only for user-disabled and user-token-expired
+// (_isUserInvalidated in firebase-js-sdk): a revoked refresh token keeps a stale session
+export const isSessionRevoked = (error: unknown): boolean =>
+  error instanceof FirebaseError && error.code === 'auth/invalid-refresh-token'

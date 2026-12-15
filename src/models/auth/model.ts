@@ -36,11 +36,11 @@ const refreshEmailVerification = async (user: User): Promise<boolean> => {
 }
 
 // On startup, Firebase reloads the restored user: emailVerified may already be true while the
-// cached ID token still has email_verified: false
+// cached ID token still has email_verified: false. The token is read for every user, so a
+// revoked session fails here and the auth store signs it out
 const syncEmailVerification = async (user: User): Promise<void> => {
-  if (!user.emailVerified) return
   const { claims } = await user.getIdTokenResult()
-  if (!claims.email_verified) await user.getIdToken(true)
+  if (user.emailVerified && !claims.email_verified) await user.getIdToken(true)
 }
 
 const resetPassword = async (input: TResetPasswordInput): Promise<void> => {
