@@ -24,27 +24,30 @@ const emit = defineEmits<{ 'select:finance': [finance: TFinance] }>()
       @click="emit('select:finance', item)"
     >
       <div class="d-flex flex-row justify-space-between align-center ga-2">
-        <div class="d-flex flex-row align-center ga-4">
+        <div class="d-flex flex-row align-center ga-4 flex-1-1 overflow-hidden">
           <v-icon :icon="getCategoryIcon(item.category)" />
-          <div v-if="item.description">
-            <p class="text-body-small">
+          <div v-if="item.description" class="overflow-hidden">
+            <p class="text-body-small text-truncate">
               {{ item.category }}
             </p>
-            <p class="text-title-large font-weight-medium">
-              {{ item.description }}
-              <span v-if="item.numberOfRepeats > 1">{{
-                `${item.numberOfRepeat}/${item.numberOfRepeats}`
-              }}</span>
+            <p class="d-flex text-title-large font-weight-medium">
+              <span class="text-truncate">{{ item.description }}</span>
+              <!-- A space in the text instead of a flex gap, so screen readers read "Internet 2/12", not "Internet2/12" -->
+              <span
+                v-if="item.numberOfRepeats > 1"
+                class="flex-shrink-0 text-pre"
+                >{{ ` ${item.numberOfRepeat}/${item.numberOfRepeats}` }}</span
+              >
             </p>
           </div>
-          <div v-else>
-            <p class="text-title-large font-weight-medium">
+          <div v-else class="overflow-hidden">
+            <p class="text-title-large font-weight-medium text-truncate">
               {{ item.category }}
             </p>
           </div>
         </div>
-        <div>
-          <p class="text-body-small text-right">
+        <div class="flex-shrink-0 text-right text-no-wrap">
+          <p class="text-body-small">
             {{ dayjs(item.date).format('DD/MM/YYYY') }}
           </p>
           <p class="text-title-large font-weight-medium">
