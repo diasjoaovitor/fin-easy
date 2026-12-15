@@ -1,21 +1,39 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import type { TNotification } from '@/types/component-props'
 
-defineProps<Omit<TNotification, 'isOpen'>>()
+const { type, title, text } = defineProps<Omit<TNotification, 'isOpen'>>()
 
 const isOpen = defineModel<boolean>('isOpen', { required: true })
+
+const message = computed(() => (text ? `${title}. ${text}` : title))
+const isUrgent = computed(() => type === 'error' || type === 'warning')
 </script>
 
 <template>
-  <div class="position-fixed top-0 right-0" style="z-index: 10000">
-    <v-alert
-      v-model="isOpen"
-      :type="type"
-      :title="title"
-      :text="text"
-      density="compact"
-      min-width="260"
-      closable
-    />
+  <!-- The notification store owns the duration, which depends on the type -->
+  <v-snackbar v-model="isOpen" :color="type" location="top end" timeout="-1">
+    <!-- The message goes in the prepend slot: with a title or text, VSnackbar creates its own live
+    region along with the message, so screen readers may skip it. The regions below, always in
+    the DOM, announce it instead -->
+    <template #prepend>
+      <div class="d-flex align-center ga-3" aria-hidden="true">
+        <v-icon :icon="`$${type}`" />
+        <div>
+          <div class="font-weight-bold">{{ title }}</div>
+          <div v-if="text">{{ text }}</div>
+        </div>
+      </div>
+    </template>
+    <template #actions>
+      <v-btn icon="$close" aria-label="Fechar" @click="isOpen = false" />
+    </template>
+  </v-snackbar>
+  <div role="alert" class="d-sr-only">
+    {{ isOpen && isUrgent ? message : '' }}
+  </div>
+  <div role="status" class="d-sr-only">
+    {{ isOpen && !isUrgent ? message : '' }}
   </div>
 </template>

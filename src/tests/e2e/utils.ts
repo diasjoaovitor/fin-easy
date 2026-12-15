@@ -6,7 +6,7 @@ import type { TUserData } from '@/tests/orchestrator'
 
 export const signIn = async (page: Page, user: TUserData): Promise<void> => {
   await page.goto('/entrar')
-  await page.getByLabel('Email').fill(user.email)
+  await page.getByLabel('E-mail').fill(user.email)
   await page.getByLabel('Senha').fill(user.password)
   await page.getByRole('button', { name: 'Entrar' }).click()
 }

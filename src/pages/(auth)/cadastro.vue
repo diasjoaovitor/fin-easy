@@ -22,8 +22,8 @@ const onSubmit = async (input: TSignUpInput) => {
     :schema="signUpSchema"
     @submit="onSubmit"
   >
-    <RouterLink to="/entrar" class="mb-1 text-center d-block">
+    <v-btn to="/entrar" variant="text" color="primary" block>
       Já tenho uma conta
-    </RouterLink>
+    </v-btn>
   </AuthForm>
 </template>

@@ -8,7 +8,7 @@ test('signs up and asks for the email verification', async ({
   const user = orchestrator.createUserData()
 
   await page.goto('/cadastro')
-  await page.getByLabel('Email').fill(user.email)
+  await page.getByLabel('E-mail').fill(user.email)
   await page.getByLabel('Senha', { exact: true }).fill(user.password)
   await page.getByLabel('Confirme a senha').fill(user.password)
   await page.getByRole('button', { name: 'Criar conta' }).click()
@@ -51,7 +51,9 @@ test('shows an error when the password is wrong', async ({
 
   await signIn(page, { ...user, password: `${user.password}-wrong` })
 
-  await expect(page.getByText('Erro ao entrar')).toBeVisible()
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Erro ao entrar' })
+  ).toContainText('E-mail ou senha incorretos')
   await expect(page).toHaveURL('/entrar')
 })
 
@@ -59,10 +61,12 @@ test('sends the password reset email', async ({ page, orchestrator }) => {
   const user = await orchestrator.createVerifiedUser()
 
   await page.goto('/redefinir-senha')
-  await page.getByLabel('Email').fill(user.email)
+  await page.getByLabel('E-mail').fill(user.email)
   await page.getByRole('button', { name: 'Redefinir senha' }).click()
 
-  await expect(page.getByText('Email de redefinição enviado!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText(
+    'E-mail de redefinição enviado!'
+  )
   const oobCodes = await orchestrator.getOobCodes(user.email)
   expect(oobCodes.map(({ requestType }) => requestType)).toContain(
     'PASSWORD_RESET'

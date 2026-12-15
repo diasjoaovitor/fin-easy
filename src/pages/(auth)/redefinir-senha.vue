@@ -19,11 +19,11 @@ const onSubmit = async (input: TResetPasswordInput) => {
     :schema="resetPasswordSchema"
     @submit="onSubmit"
   >
-    <RouterLink to="/entrar" class="mb-1 text-center d-block">
+    <v-btn to="/entrar" variant="text" color="primary" block>
       Já tenho uma conta
-    </RouterLink>
-    <RouterLink to="/cadastro" class="mb-1 text-center d-block">
+    </v-btn>
+    <v-btn to="/cadastro" variant="text" color="primary" block>
       Não tenho uma conta
-    </RouterLink>
+    </v-btn>
   </AuthForm>
 </template>

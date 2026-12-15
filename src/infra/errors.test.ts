@@ -9,11 +9,11 @@ const createFirebaseError = (code: string): FirebaseError =>
 
 describe('toAppError', () => {
   it.each([
-    ['auth/email-already-in-use', 'Email já em uso'],
-    ['auth/invalid-credential', 'Email ou senha incorretos'],
-    ['auth/wrong-password', 'Email ou senha incorretos'],
-    ['auth/user-not-found', 'Email ou senha incorretos'],
-    ['auth/invalid-email', 'Email inválido'],
+    ['auth/email-already-in-use', 'E-mail já em uso'],
+    ['auth/invalid-credential', 'E-mail ou senha incorretos'],
+    ['auth/wrong-password', 'E-mail ou senha incorretos'],
+    ['auth/user-not-found', 'E-mail ou senha incorretos'],
+    ['auth/invalid-email', 'E-mail inválido'],
     ['auth/too-many-requests', 'Muitas tentativas seguidas'],
     ['auth/network-request-failed', 'Não foi possível conectar ao servidor'],
     ['unavailable', 'Não foi possível conectar ao servidor'],

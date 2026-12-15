@@ -18,8 +18,8 @@ const emit = defineEmits<{ 'select:finance': [finance: TFinance] }>()
     <v-list-item
       v-for="item in items"
       :key="item.id"
-      class="border-lg rounded"
-      :style="`border-color: rgb(var(--v-theme-${item.type === '-' ? 'error' : 'primary'})) !important`"
+      class="border-lg border-opacity-100 rounded"
+      :class="item.type === '-' ? 'border-error' : 'border-primary'"
       @click="emit('select:finance', item)"
     >
       <div class="d-flex flex-row justify-space-between align-center ga-2">
@@ -32,9 +32,9 @@ const emit = defineEmits<{ 'select:finance': [finance: TFinance] }>()
             "
           />
           <div v-if="item.description">
-            <h3 class="text-body-small">
+            <p class="text-body-small">
               {{ item.category }}
-            </h3>
+            </p>
             <p class="text-title-large font-weight-medium">
               {{ item.description }}
               <span v-if="item.numberOfRepeats > 1">{{
@@ -49,9 +49,9 @@ const emit = defineEmits<{ 'select:finance': [finance: TFinance] }>()
           </div>
         </div>
         <div>
-          <h3 class="text-body-small text-right">
+          <p class="text-body-small text-right">
             {{ dayjs(item.date).format('DD/MM/YYYY') }}
-          </h3>
+          </p>
           <p class="text-title-large font-weight-medium">
             {{ formatCurrency(item.value) }}
           </p>
