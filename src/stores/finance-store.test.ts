@@ -63,4 +63,17 @@ describe('useFinanceStore', () => {
       title: 'Erro ao buscar os lançamentos'
     })
   })
+
+  it('marks the finances as loaded even when fetching them fails', async () => {
+    vi.spyOn(financeModel, 'findByPeriod').mockRejectedValueOnce(
+      new FirebaseError('unavailable', 'offline')
+    )
+    const financeStore = useFinanceStore()
+
+    expect(financeStore.hasLoadedFinances).toBe(false)
+
+    await financeStore.fetchFinances('2020-01')
+
+    expect(financeStore.hasLoadedFinances).toBe(true)
+  })
 })

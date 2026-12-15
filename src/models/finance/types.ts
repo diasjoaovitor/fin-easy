@@ -35,3 +35,9 @@ export type TWalletData = {
   expenses: number
   incomes: number
 }
+
+export type TCategorySummary = {
+  category: string
+  total: number
+  percentage: number
+}

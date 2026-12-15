@@ -1,36 +1,31 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 
-import { expenseCategories, incomeCategories } from '@/constants/categories'
+import { financeTypes } from '@/constants/finance'
 import type { TFinance } from '@/models/finance/types'
+import { getCategoryIcon } from '@/models/finance/utils'
 import { formatCurrency } from '@/utils/formatters'
 
-defineProps<{ items: TFinance[] }>()
+defineProps<{ items: TFinance[]; isLoading?: boolean }>()
 
 const emit = defineEmits<{ 'select:finance': [finance: TFinance] }>()
 </script>
 
 <template>
   <v-list class="pa-2 rounded d-flex flex-column ga-2">
-    <v-list-item v-if="items.length === 0">
+    <v-list-item v-if="!isLoading && items.length === 0">
       <v-list-item-title> Nenhum lançamento encontrado </v-list-item-title>
     </v-list-item>
     <v-list-item
       v-for="item in items"
       :key="item.id"
       class="border-lg border-opacity-100 rounded"
-      :class="item.type === '-' ? 'border-error' : 'border-primary'"
+      :class="`border-${financeTypes[item.type].color}`"
       @click="emit('select:finance', item)"
     >
       <div class="d-flex flex-row justify-space-between align-center ga-2">
         <div class="d-flex flex-row align-center ga-4">
-          <v-icon
-            :icon="
-              [...expenseCategories, ...incomeCategories].find(
-                (category) => category.label === item.category
-              )?.icon
-            "
-          />
+          <v-icon :icon="getCategoryIcon(item.category)" />
           <div v-if="item.description">
             <p class="text-body-small">
               {{ item.category }}

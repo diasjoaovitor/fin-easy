@@ -15,6 +15,7 @@ export const useFinanceStore = defineStore('finance', () => {
   const period = ref(getCurrentPeriod())
   const years = ref([getCurrentYear()])
   const finances = ref<TFinance[]>([])
+  const hasLoadedFinances = ref(false)
   const isLoading = ref(false)
 
   const wallet = computed(() => getWallet(finances.value))
@@ -37,11 +38,15 @@ export const useFinanceStore = defineStore('finance', () => {
       { isLoading, errorTitle: 'Erro ao buscar os anos' }
     )
 
-  const fetchFinances = (newPeriod: string) =>
-    notificationStore.run(() => loadFinances(newPeriod), {
-      isLoading,
-      errorTitle: 'Erro ao buscar os lançamentos'
-    })
+  const fetchFinances = async (newPeriod: string) => {
+    const isFetched = await notificationStore.run(
+      () => loadFinances(newPeriod),
+      { isLoading, errorTitle: 'Erro ao buscar os lançamentos' }
+    )
+    // Also after a failure, so the lists show their empty state instead of staying blank
+    hasLoadedFinances.value = true
+    return isFetched
+  }
 
   const createFinance = (input: TFinanceInput) =>
     notificationStore.run(
@@ -87,12 +92,14 @@ export const useFinanceStore = defineStore('finance', () => {
     period.value = getCurrentPeriod()
     years.value = [getCurrentYear()]
     finances.value = []
+    hasLoadedFinances.value = false
   }
 
   return {
     period,
     years,
     finances,
+    hasLoadedFinances,
     isLoading,
     wallet,
     fetchYears,

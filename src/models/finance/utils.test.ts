@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest'
 import type { TCreateData } from '@/types/generics'
 
 import type { TFinance, TFinanceType } from './types'
-import { addYears, getWallet, transformToRecurringFinance } from './utils'
+import {
+  addYears,
+  filterByType,
+  getCategorySummary,
+  getTotal,
+  getWallet,
+  transformToRecurringFinance
+} from './utils'
 
 const createFinance = (
   data: Partial<TCreateData<TFinance>>
@@ -80,9 +87,17 @@ describe('transformToRecurringFinance', () => {
 const createSavedFinance = (
   type: TFinanceType,
   value: number,
-  date = '2025-01-15'
+  date = '2025-01-15',
+  category = 'Moradia'
 ): TFinance => ({
-  ...createFinance({ type, value, date, frequency: null, numberOfRepeats: 1 }),
+  ...createFinance({
+    type,
+    value,
+    date,
+    category,
+    frequency: null,
+    numberOfRepeats: 1
+  }),
   id: crypto.randomUUID(),
   createdAt: Timestamp.now(),
   updatedAt: Timestamp.now()
@@ -139,5 +154,69 @@ describe('addYears', () => {
     )
 
     expect(years).toEqual([currentYear - 1, currentYear])
+  })
+})
+
+describe('filterByType', () => {
+  it('keeps only the finances of the given type', () => {
+    const income = createSavedFinance('+', 100)
+    const expense = createSavedFinance('-', 50)
+
+    expect(filterByType([income, expense], '+')).toEqual([income])
+    expect(filterByType([income, expense], '-')).toEqual([expense])
+  })
+})
+
+describe('getTotal', () => {
+  it('sums the values of the finances', () => {
+    expect(
+      getTotal([createSavedFinance('-', 100.5), createSavedFinance('-', 50.25)])
+    ).toBe(150.75)
+  })
+
+  it('returns zero when there are no finances', () => {
+    expect(getTotal([])).toBe(0)
+  })
+})
+
+describe('getCategorySummary', () => {
+  it('sums the finances of each category and sorts them by total', () => {
+    const summary = getCategorySummary([
+      createSavedFinance('-', 100, '2025-01-10', 'Lazer'),
+      createSavedFinance('-', 250, '2025-01-11', 'Alimentação'),
+      createSavedFinance('-', 50, '2025-01-12', 'Lazer'),
+      createSavedFinance('-', 100, '2025-01-13', 'Saúde')
+    ])
+
+    expect(summary).toEqual([
+      { category: 'Alimentação', total: 250, percentage: 50 },
+      { category: 'Lazer', total: 150, percentage: 30 },
+      { category: 'Saúde', total: 100, percentage: 20 }
+    ])
+  })
+
+  it('sorts the categories with the same total alphabetically', () => {
+    const summary = getCategorySummary([
+      createSavedFinance('-', 100, '2025-01-10', 'Transporte'),
+      createSavedFinance('-', 100, '2025-01-11', 'Educação')
+    ])
+
+    expect(summary.map(({ category }) => category)).toEqual([
+      'Educação',
+      'Transporte'
+    ])
+  })
+
+  it('rounds the percentage to a whole number', () => {
+    const summary = getCategorySummary([
+      createSavedFinance('-', 1, '2025-01-10', 'Lazer'),
+      createSavedFinance('-', 2, '2025-01-11', 'Saúde')
+    ])
+
+    expect(summary.map(({ percentage }) => percentage)).toEqual([67, 33])
+  })
+
+  it('returns an empty list when there are no finances', () => {
+    expect(getCategorySummary([])).toEqual([])
   })
 })
