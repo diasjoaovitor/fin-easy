@@ -2,7 +2,7 @@
 
 Guidance for AI agents (Claude Code and others) working in this repository. `CLAUDE.md` only imports this file.
 
-This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#11)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
+This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#12)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
 
 ## Project Conventions
 
@@ -35,8 +35,8 @@ pnpm build            # type-check and production build (vue-tsc + vite build)
 pnpm preview          # serve the production build locally
 pnpm test             # run the Vitest unit tests once
 pnpm test:watch       # run the Vitest unit tests in watch mode
-pnpm test:e2e         # restart the emulators and run the Playwright e2e tests (#11)
-pnpm test:e2e:ui      # restart the emulators and run the e2e tests in Playwright's UI mode (#11)
+pnpm test:e2e         # restart the emulators and run the Playwright e2e tests
+pnpm test:e2e:ui      # restart the emulators and run the e2e tests in Playwright's UI mode
 pnpm type-check       # type-check (vue-tsc --build)
 pnpm eslint:check     # lint
 pnpm eslint:fix       # lint and auto-fix
@@ -204,7 +204,7 @@ export const financeModel = { findByPeriod, create, update, deleteUniqueById }
 
 - `pre-commit`: runs `lint-staged` on the staged files only: ESLint, Prettier and cspell, and `vitest related --run --project unit` for the code files.
 - `commit-msg`: rewrites plain prefixes (`feat:`, `fix:`...) to the emoji version from the Commit Rules below and validates them with `commitlint` (`commitlint-config-emoji-convention`). Type the plain word and let the hook add the emoji.
-- `pre-push`: runs `pnpm type-check`, and `pnpm test:e2e` after #11.
+- `pre-push`: runs `pnpm type-check` and `pnpm test:e2e`.
 
 ### Testing
 
@@ -214,14 +214,15 @@ src/
 └── tests/
     ├── _mocks/          # fixtures
     ├── _utils/          # unit test helpers
-    ├── e2e/             # e2e suite (Playwright), *.spec.ts (#11)
-    ├── orchestrator.ts  # createUserData / createUser / verifyEmail / populateDatabase against the emulators (#11)
+    ├── e2e/             # e2e suite (Playwright): *.spec.ts, fixtures.ts (the `orchestrator` fixture) and utils.ts
+    ├── orchestrator.ts  # createUserData / createUser / verifyEmail / populateDatabase against the emulators
     └── seed.ts          # data of `pnpm db:seed`
 ```
 
 - **Vitest** — unit tests only, which run in seconds, with no network and no emulators: pure functions (recurrence, wallet, formatters, period, error mapping) and error scenarios that need to force a database rejection, with `vi.spyOn(financeModel, 'create').mockRejectedValueOnce(...)` in the store or composable. One test file per module, with the same name (`utils.ts` → `utils.test.ts`). Each file mocks only what it uses; there are no global mocks, and `vitest.setup.ts` restores every mock before each test. Every file runs in `jsdom`. Component tests, when worth it, use `@testing-library/vue` (decision D5).
-- **Playwright** (#11) — every end-to-end UI flow (sign-up, email verification, sign-in, create/edit/delete a simple and a recurring entry, period change), in a real browser, against the Firebase emulators. Each `test()` creates its own user through the orchestrator and seeds only the data it needs; since each user's data is isolated under `users/{uid}`, the tests run in parallel (`fullyParallel`) and never clear the emulator.
-- `orchestrator.ts` reuses the real models in plain Node against the emulators, which only works because `src/infra/firebase-config.ts` falls back to `process.env` when `import.meta.env` doesn't exist.
+- **Playwright** — every end-to-end UI flow (sign-up, email verification, sign-in, create/edit/delete a simple and a recurring entry, period change), in a real browser, against the Firebase emulators. Playwright builds the app in `development` mode and serves it with `vite preview` on port 4173, since the dev server, which serves each module apart, slows the parallel tests down to the timeout. Each `test()` creates its own user through the orchestrator and seeds only the data it needs; since each user's data is isolated under `users/{uid}`, the tests run in parallel (`fullyParallel`) and never clear the emulator.
+- `orchestrator.ts` reuses the real models against the emulators, with data from `@faker-js/faker` (`fakerPT_BR`) and a `randomUUID()` in each email. Node can't resolve some of the app's imports (`dayjs/plugin/utc`, with no extension), so the specs get it from the `orchestrator` fixture (`src/tests/e2e/fixtures.ts`), which loads it with Vite's `runnerImport`, as `pnpm db:seed` does. A spec imports from `@/` only types and modules with no such dependency (e.g. `@/constants/months`).
+- The e2e tests find elements as the user does, by role and label (`getByRole`, `getByLabel`, `getByText`), with no `data-testid`. A `v-select` is opened with the keyboard and its option found by typing (`selectOption` in `src/tests/e2e/utils.ts`), since its list is virtual.
 - Only test logic we wrote. Don't test library behavior (Vuetify, Zod, VeeValidate, rschedule).
 
 ### CI (GitHub Actions)
@@ -230,7 +231,7 @@ src/
 
 - **`commitlint`** — validates every commit of the PR (`--from` the base SHA, `--to` the head SHA).
 - **`check`** — `pnpm type-check`, `pnpm eslint:check`, `pnpm prettier:check`, `pnpm spell:check` and `pnpm test`.
-- **`e2e`** — installs Java and Playwright's Chromium and runs `pnpm test:e2e`. On failure, `test-results/` and `firebase-emulators.log` are kept as artifacts (#11).
+- **`e2e`** — installs Java and Playwright's Chromium and runs `pnpm test:e2e`. On failure, `test-results/` and `firebase-emulators.log` are kept as artifacts.
 
 When renaming a job, update the required checks in the `main` ruleset (Settings → Rules).
 

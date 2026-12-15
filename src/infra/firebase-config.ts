@@ -2,9 +2,7 @@ import { type FirebaseOptions, initializeApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 
-// Outside Vite (e.g. the seed and the e2e orchestrator in plain Node), import.meta.env is not
-// populated
-const env = import.meta.env ?? process.env
+const env = import.meta.env
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: env.VITE_API_KEY,

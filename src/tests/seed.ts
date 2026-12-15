@@ -1,40 +1,13 @@
-import { randomUUID } from 'node:crypto'
-
 import dayjs from 'dayjs'
-import { deleteApp, getApps } from 'firebase/app'
-import { createUserWithEmailAndPassword } from 'firebase/auth'
 
-import { auth } from '@/infra/firebase-config'
-import { financeModel } from '@/models/finance/model'
 import type { TFinanceInput } from '@/models/finance/types'
 
-type TCredentials = { email: string; password: string }
-
-const createVerifiedUser = async (): Promise<TCredentials> => {
-  const credentials = {
-    email: `${randomUUID()}@example.com`,
-    password: randomUUID()
-  }
-  const { user } = await createUserWithEmailAndPassword(
-    auth,
-    credentials.email,
-    credentials.password
-  )
-  await fetch(
-    'http://localhost:9099/identitytoolkit.googleapis.com/v1/accounts:update',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer owner',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ localId: user.uid, emailVerified: true })
-    }
-  )
-  // The token issued at sign-up still has email_verified: false, which firestore.rules rejects
-  await user.getIdToken(true)
-  return credentials
-}
+import {
+  createVerifiedUser,
+  disconnect,
+  populateDatabase,
+  type TUserData
+} from './orchestrator'
 
 const createFinance = (
   finance: Omit<TFinanceInput, 'frequency' | 'numberOfRepeats'>
@@ -46,7 +19,7 @@ const createRecurringFinance = (
 
 const formatDate = (date: dayjs.Dayjs): string => date.format('YYYY-MM-DD')
 
-const populateDatabase = async (): Promise<void> => {
+const createFinances = (): TFinanceInput[] => {
   const today = dayjs()
   const startOfYear = today.startOf('year')
 
@@ -97,17 +70,12 @@ const populateDatabase = async (): Promise<void> => {
     })
   ]
 
-  await Promise.all(
-    [salaries, internetBills, ...finances].map((finance) =>
-      financeModel.create(finance)
-    )
-  )
+  return [salaries, internetBills, ...finances]
 }
 
-export const seed = async (): Promise<TCredentials> => {
+export const seed = async (): Promise<TUserData> => {
   const credentials = await createVerifiedUser()
-  await populateDatabase()
-  // Open Firebase connections would keep the Node process alive
-  await Promise.all(getApps().map((app) => deleteApp(app)))
+  await populateDatabase(createFinances())
+  await disconnect()
   return credentials
 }

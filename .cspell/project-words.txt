@@ -14,6 +14,8 @@ nvmrc
 protobufjs
 rschedule
 saidas
+temurin
+testid
 vercel
 vuetify
 wght

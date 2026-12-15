@@ -1,6 +1,6 @@
 # Development workflow
 
-How work goes from an idea to a merged change. Most steps are backed by something in the repository (issue template, git hooks, CI and the rules in `AGENTS.md`). The pull request format, the merge method and closing the issue from the pull request (sections 8 and 9) are conventions defined here. A step that depends on tooling not in place yet names the issue that adds it, e.g. "(#11)", as in `AGENTS.md`.
+How work goes from an idea to a merged change. Most steps are backed by something in the repository (issue template, git hooks, CI and the rules in `AGENTS.md`). The pull request format, the merge method and closing the issue from the pull request (sections 8 and 9) are conventions defined here. A step that depends on tooling not in place yet names the issue that adds it, e.g. "(#12)", as in `AGENTS.md`.
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ git switch -c 'feat/incomes-page#12'
 - After changing anything under `src/components`, `src/pages` or `src/layouts`, run the `ui-reviewer` subagent.
 - Check a UI change in the browser with the Playwright MCP, against `pnpm dev` and the Firebase emulators. `pnpm db:seed` creates a verified user with sample data.
 - Install dependencies with `pnpm add -E <pkg>` (or `pnpm add -D -E <pkg>`), so versions stay pinned.
-- Add or update tests alongside the code: unit tests as `src/**/*.test.ts` (Vitest) and end-to-end tests in `src/tests/e2e` (Playwright, #11). Test only our own logic (see Testing in [`AGENTS.md`](../AGENTS.md)); a task asking for any other test is dropped.
+- Add or update tests alongside the code: unit tests as `src/**/*.test.ts` (Vitest) and end-to-end tests in `src/tests/e2e` (Playwright). Test only our own logic (see Testing in [`AGENTS.md`](../AGENTS.md)); a task asking for any other test is dropped.
 - If the task changes a convention, update `AGENTS.md` and `README.md` in the same branch.
 - Before committing, run the `review-copy` skill on the diff to review naming, comments, test descriptions and UI copy.
 
@@ -83,7 +83,7 @@ Follow the Commit Rules in [`AGENTS.md`](../AGENTS.md): English, imperative, low
 git push -u origin 'feat/incomes-page#12'
 ```
 
-`pre-push` runs `pnpm type-check` and the Playwright suite (#11). The push is rejected if either fails.
+`pre-push` runs `pnpm type-check` and the Playwright suite (`pnpm test:e2e`). The push is rejected if either fails.
 
 ## 8. Open the pull request
 
@@ -91,7 +91,7 @@ Open a pull request against `main` (`gh pr create` or the GitHub UI), in English
 
 - **Title:** a short summary of the change.
 - **Body:** the template in `.github/pull_request_template.md`: a `Summary` (what changed and why), a `Test plan` (what was checked) and `Closes #<issue>` so that merging closes the issue.
-- **CI** (`.github/workflows/ci.yml`) runs commitlint over the PR's commits, type-check, ESLint, Prettier, cspell, the unit tests and the e2e tests (e2e: #11). Everything must be green.
+- **CI** (`.github/workflows/ci.yml`) runs commitlint over the PR's commits, type-check, ESLint, Prettier, cspell, the unit tests and the e2e tests. Everything must be green.
 - **Vercel** builds a preview deployment of the pull request; check the change there when it touches the UI.
 
 ## 9. Merge and close
