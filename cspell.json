@@ -9,7 +9,6 @@
     "pnpm-lock.yaml",
     "src/typed-router.d.ts",
     "cspell.json",
-    "docs/modernization-spec.md",
     ".cspell/project-words.txt"
   ],
   "dictionaryDefinitions": [

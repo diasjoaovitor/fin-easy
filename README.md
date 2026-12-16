@@ -43,13 +43,10 @@ As variáveis de produção ficam na Vercel. Para usá-las localmente, por exemp
 | `VITE_STORAGE_BUCKET`      | Bucket do Cloud Storage do projeto          |
 | `VITE_MESSAGING_SENDER_ID` | ID do remetente do Firebase Cloud Messaging |
 | `VITE_APP_ID`              | ID do app web no Firebase                   |
-| `VITE_MEASUREMENT_ID`      | ID de métricas do Google Analytics          |
 
 As regras do Firestore (`firestore.rules`) não são publicadas pela Vercel. Depois do merge de uma mudança nelas, publique-as com `pnpm exec firebase deploy --only firestore:rules`.
 
 ## 🤝 Contribuindo
-
-O projeto está passando por uma modernização, planejada em [`docs/modernization-spec.md`](./docs/modernization-spec.md) e dividida nas issues #2 a #12.
 
 - [`AGENTS.md`](./AGENTS.md): convenções do projeto (estrutura, código, testes, branches e commits), válidas para pessoas e agentes de IA.
 - [`docs/development-workflow.md`](./docs/development-workflow.md): o fluxo de uma tarefa, da issue ao merge.
