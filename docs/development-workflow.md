@@ -18,7 +18,7 @@ flowchart LR
 
 Before creating tasks, run the `/grill-me` skill (a user-level skill, not shipped with this repository) and describe the feature, page or decision to plan. It interviews you one question at a time, walks down each branch of the decision tree, gives a recommended answer for every question and explores the codebase instead of asking whenever the code can answer.
 
-The output of that session is a set of decisions. Turn them into tasks, each one small enough to fit in a single pull request. The modernization issues (#2 to #12) came from [`modernization-spec.md`](./modernization-spec.md).
+The output of that session is a set of decisions. Turn them into tasks, each one small enough to fit in a single pull request.
 
 ## 2. Create the issues
 

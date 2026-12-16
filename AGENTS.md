@@ -2,7 +2,7 @@
 
 Guidance for AI agents (Claude Code and others) working in this repository. `CLAUDE.md` only imports this file.
 
-This file describes the **target state** of the project, as planned in [`docs/modernization-spec.md`](./docs/modernization-spec.md). A convention that doesn't hold in the code yet names the issue that implements it, e.g. "(#12)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
+This file describes the **target state** of the project. A convention planned in an issue that doesn't hold in the code yet names that issue, e.g. "(#12)". Until that issue is merged, follow the code as it is for that point, and don't implement a convention that belongs to another issue as part of an unrelated task.
 
 ## Project Conventions
 
@@ -13,7 +13,7 @@ This is **FinEasy**, a personal finance web app: each user records incomes and e
 ### Language
 
 - **Portuguese (pt-BR):** GitHub issues (titles and bodies), the issue template, `README.md` and everything users see: UI copy, alerts, validation and error messages (`message`/`action`) and route segments (`/entrar`, `/cadastro`, `/redefinir-senha`, `/verificar-email`, `/entradas`, `/saidas`), since the URL is part of the UI.
-- **English:** code (identifiers and comments), test descriptions, commit messages, branch names, pull requests (title and body), `AGENTS.md`, `docs/` and the AI setup under `.claude/`. `docs/modernization-spec.md` is the exception: it is the pt-BR planning document the issues came from, and stays as it is.
+- **English:** code (identifiers and comments), test descriptions, commit messages, branch names, pull requests (title and body), `AGENTS.md`, `docs/` and the AI setup under `.claude/`.
 
 ### Package manager
 
@@ -58,7 +58,7 @@ pnpm playwright test src/tests/e2e/finance.spec.ts
 ### Environment & local services
 
 - The committed `.env.development` holds the local values and needs no secret: outside production, the app always uses the Firebase emulators. The `demo-fin-easy` project ID makes Firebase refuse any access to real resources. The same file serves Vite in `pnpm dev`, Vitest (`test.env` in `vite.config.mts`, since the `test` mode only reads `.env.test`), Playwright and `services:up`. It replaces `.env.example`.
-- The production variables (`VITE_API_KEY`, `VITE_AUTH_DOMAIN`, `VITE_PROJECT_ID`, `VITE_STORAGE_BUCKET`, `VITE_MESSAGING_SENDER_ID`, `VITE_APP_ID` and `VITE_MEASUREMENT_ID`) live in Vercel and are listed in the "Variáveis de ambiente" section of `README.md`; keep that table in sync when adding one. To use them locally (e.g. a script in `scripts/`), create a git-ignored `.env.production.local`.
+- The production variables (`VITE_API_KEY`, `VITE_AUTH_DOMAIN`, `VITE_PROJECT_ID`, `VITE_STORAGE_BUCKET`, `VITE_MESSAGING_SENDER_ID` and `VITE_APP_ID`) live in Vercel and are listed in the "Variáveis de ambiente" section of `README.md`; keep that table in sync when adding one. To use them locally (e.g. a script in `scripts/`), create a git-ignored `.env.production.local`.
 - The emulators need Java. `pnpm services:up` (`src/infra/scripts/emulators.ts`) starts them in the background only when they aren't running yet, writes their output to `firebase-emulators.log` and waits for Auth and Firestore to answer.
 - The emulator data lives in memory while the emulators run, so it survives restarts of `pnpm dev` and is gone after `pnpm services:down` and `pnpm test:e2e`, which restarts the emulators before the suite: the Firestore emulator's memory only grows, even when documents are deleted.
 - The emulator loads `firestore.rules` only on start: after changing the rules, run `pnpm services:down` and start it again.
